@@ -111,3 +111,13 @@ def test_normalise_splits_digits() -> None:
 )
 def test_dealer_intents(text: str, intent: str | None) -> None:
     assert dealer_intent(text, PACK) == intent
+
+
+def test_queue_in_telugu_script_as_sarvam_writes_it() -> None:
+    # Sarvam's speech-to-text joins "ఎంత మంది" into one word (seen on the live demo).
+    from app.packs import get_pack
+    from app.understanding import understand
+
+    pack = get_pack("telangana")
+    for text in ("ఇప్పుడు ఎంతమంది ఉన్నారు?", "లైన్ లో ఎంతమంది ఉన్నారు", "ఇప్పుడు ఎంత మంది ఉన్నారు"):
+        assert understand(text, pack).intent == "queue", text
