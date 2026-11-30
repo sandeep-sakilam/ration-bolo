@@ -79,3 +79,14 @@ def test_reset_clears_every_version3_table(empty_db: Session) -> None:
 
     covered = {m.__tablename__ for m in _ALL_TABLES}
     assert covered == set(Base.metadata.tables), set(Base.metadata.tables) - covered
+
+
+def test_demo_evening_close_setting(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from app.seed import _evening_close
+
+    assert _evening_close() == "20:00"  # default: spec pilot hours
+    monkeypatch.setenv("DEMO_EVENING_CLOSE", "22:00")
+    assert _evening_close() == "22:00"
+    for bad in ("10pm", "25:00", "12:00", ""):
+        monkeypatch.setenv("DEMO_EVENING_CLOSE", bad)
+        assert _evening_close() == "20:00"

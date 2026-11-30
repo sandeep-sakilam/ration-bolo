@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import random
+import re
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import delete, func, select
@@ -41,7 +43,18 @@ from app.slots import build_windows
 DEMO_REPORTER_SALT = "ration-bolo-reporter-salt"
 
 SHOP_CODE = "108"
-PILOT_SESSIONS = [["08:00", "12:00"], ["16:00", "20:00"]]
+
+
+def _evening_close() -> str:
+    """Demo shops' evening closing time. DEMO_EVENING_CLOSE (HH:MM, 17:00-23:59) moves it on
+    a live demo, e.g. "22:00" while recording the video; default 20:00 (spec pilot hours)."""
+    value = os.environ.get("DEMO_EVENING_CLOSE", "").strip()
+    if re.fullmatch(r"(1[7-9]|2[0-3]):[0-5]\d", value):
+        return value
+    return "20:00"
+
+
+PILOT_SESSIONS = [["08:00", "12:00"], ["16:00", _evening_close()]]
 KG_PER_PERSON_RICE = 6
 
 DEMO_CALLERS = {
