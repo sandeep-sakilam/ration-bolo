@@ -35,6 +35,11 @@ def transcribe(services: Services, session: DialogueSession, audio: bytes) -> Tr
     hints = pack.speech_hints(key)
     if key == "sarvam":
         hints = list(dict.fromkeys(hints))
+        # Pin the caller's current language: with several hints Sarvam auto-detects
+        # per turn and was heard writing Telugu speech in Hindi script on the live demo.
+        current = [h for h in hints if h.split("-")[0] == (session.language or "")]
+        if current:
+            hints = current[:1]
     result = engine.transcribe(wav, hints)
     del wav  # caller audio is dropped right after transcription
     return result

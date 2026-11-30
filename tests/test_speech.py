@@ -193,3 +193,26 @@ def test_keys_build_real_engines() -> None:
 def test_audio_route(client: TestClient, tmp_path: Path) -> None:
     assert client.get("/audio/" + "0" * 40).status_code == 404
     assert client.get("/audio/nope").status_code == 404
+
+
+def test_sarvam_is_pinned_to_the_callers_language(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Live demo: auto-detect heard Telugu as Hindi; the current language is now pinned."""
+    from app.speech.stt import Transcript
+
+    seen: list[list[str]] = []
+
+    class FakeSarvam:
+        name = "sarvam"
+
+        def transcribe(self, wav: bytes, language_hints: list[str]) -> Transcript:
+            seen.append(language_hints)
+            return Transcript(text="ok", engine="sarvam")
+
+    services = build_services(Settings(_env_file=None, speech_mode="mock"))  # type: ignore[call-arg]
+    monkeypatch.setattr(pipeline, "engine_for", lambda s, sess: FakeSarvam())
+    monkeypatch.setattr(pipeline, "to_wav16k", lambda audio: b"wav")
+    pipeline.transcribe(services, _session(), b"audio")
+    hindi = _session()
+    hindi.language = "hi"
+    pipeline.transcribe(services, hindi, b"audio")
+    assert seen == [["te-IN"], ["hi-IN"]]
