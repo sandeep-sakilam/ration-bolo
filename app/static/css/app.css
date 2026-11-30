@@ -256,14 +256,14 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
   max-height: 52vh; min-height: 280px; scroll-behavior: smooth;
 }
 .bubble { max-width: 82%; padding: 10px 14px; border-radius: 18px; line-height: 1.45; animation: rise .18s ease-out; }
-@keyframes rise { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { transform: translateY(4px); } to { transform: none; } }  /* no opacity: text keeps full contrast */
 .bubble.app { background: var(--app-bubble); align-self: flex-start; border-bottom-left-radius: 6px; }
 .bubble.me { background: var(--me-bubble); color: var(--me-ink); align-self: flex-end; border-bottom-right-radius: 6px; }
 .bubble.sys {
   align-self: center; font-size: .78rem; color: var(--muted); background: var(--surface-3);
   padding: 4px 12px; border-radius: 999px; animation: none;
 }
-.bubble .gloss { display: block; font-size: .8rem; color: var(--muted); margin-top: 5px; font-style: italic; }
+.bubble .gloss { display: block; font-size: .8rem; color: var(--ink-2); margin-top: 5px; font-style: italic; }
 .bubble.me .meta { display: block; font-size: .72rem; opacity: .85; margin-top: 3px; }
 .bubble .play { margin-top: 8px; min-height: 30px; padding: 3px 10px; font-size: .8rem; border-radius: 999px; }
 .wa .log { background: var(--wa-bg); }
