@@ -198,3 +198,4 @@ One line per decision: date · question · choice · reason.
 - 2026-11-28 · Dark theme · follows the device setting through the same colour tokens; status still in words, not only colour; axe AA checks stay on the light theme · modern expectation, no extra control needed.
 - 2026-11-28 · Inline styles · replaced by small utility classes (`mt-*`, `between`, `narrow`, `auto`, `sm`) and the metrics page's own style block moved into the stylesheet · one place to theme.
 - 2026-11-30 · Gloss contrast flake in CI · reply bubbles slide in without an opacity fade and the English gloss uses the darker secondary ink · axe measured a half-faded gloss in CI (colour-contrast); text must keep full contrast at all times.
+- 2026-11-30 · Railway build failed on the Dockerfile's secret mount · replaced it with an optional build arg EXTRA_CA_B64 (empty except behind this sandbox's TLS proxy) · Railway's builder rejects --mount=type=secret; nothing else used it.

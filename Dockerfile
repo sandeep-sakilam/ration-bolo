@@ -11,10 +11,15 @@ RUN apt-get update \
 
 WORKDIR /srv
 COPY requirements.txt .
-# An optional build secret "ca" lets builds behind a TLS-intercepting proxy trust it.
-RUN --mount=type=secret,id=ca \
-    if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi; \
-    pip install --no-cache-dir -r requirements.txt
+# Optional: builds behind a TLS-intercepting proxy pass its CA (base64) as a build arg.
+# Empty everywhere else (Railway, CI, judges' machines). Plain RUN: Railway's builder
+# accepts no secret mounts.
+ARG EXTRA_CA_B64=""
+RUN set -e; \
+    if [ -n "$EXTRA_CA_B64" ]; then echo "$EXTRA_CA_B64" | base64 -d > /tmp/extra-ca.pem; \
+      export PIP_CERT=/tmp/extra-ca.pem; fi; \
+    pip install --no-cache-dir -r requirements.txt; \
+    rm -f /tmp/extra-ca.pem
 
 # Commit the image is built from (shown on /health and page footers). Railway sets
 # RAILWAY_GIT_COMMIT_SHA itself; elsewhere pass --build-arg GIT_SHA=$(git rev-parse HEAD).
