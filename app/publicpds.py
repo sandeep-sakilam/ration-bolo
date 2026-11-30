@@ -8,7 +8,7 @@ shop-wise ePoS sales on their public PDS portals. This module reads them.
 - ``HttpPublicPds`` reads a state portal page from the pack's ``public_pds.url_template``
   (``{shop_code}``, ``{date}`` = YYYY-MM-DD, ``{date_dmy}`` = DD/MM/YYYY) in ``csv`` or
   ``html_table`` format. **Assumed format** (no portal could be checked from the build
-  session; Sandeep must confirm it): a header row with a time column (header containing
+  session; to be confirmed per state): a header row with a time column (header containing
   "time") and a count column (header containing "transaction", "txn", "count", "sales" or
   "cards"); times like "09:10" or "4:05 PM". Off unless the pack enables it.
 - ``PublicPdsService`` caches per shop for 10 minutes, backs off after errors, never

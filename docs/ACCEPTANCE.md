@@ -1,6 +1,6 @@
 # Acceptance checks ("Done when")
 
-| # | Check (SPEC) | Proven by |
+| # | Check | Proven by |
 | --- | --- | --- |
 | 1 | Fresh clone, no `.env`: `docker compose up` starts, simulator loads, status says "key not set" | `scripts/check_fresh_clone.sh` (CI job `fresh-clone`), `tests/e2e/test_simulator.py::test_simulator_loads_with_key_not_set_banner` |
 | 2 | Lakshmi: confirm 0421, stock 24 kg, 18 ahead / 36 min, book tomorrow 10:20, all by speech (text box) | `tests/e2e/test_acceptance.py::test_check2_lakshmi_books_by_speech` |

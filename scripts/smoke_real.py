@@ -1,4 +1,4 @@
-"""Real-adapter smoke check (F26). For Sandeep to run by hand with real keys.
+"""Real-adapter smoke check. Run by hand with real keys (never in CI or tests).
 
 Never runs in CI or tests. Reads `.env` like the app does and, for each service whose
 keys are set:

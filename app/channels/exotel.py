@@ -3,8 +3,8 @@
 Stub for the move to a real Indian toll-free number: outbound reminder calls and SMS
 through Exotel's REST API. Off unless TELEPHONY_PROVIDER=exotel and the Exotel keys
 are set. Before switching it on, check the current Exotel docs (endpoints, the call
-flow ID for spoken reminders, DLT template IDs for SMS) and log the values in
-DECISIONS.md. Inbound calls on an ExoPhone need an Exotel call flow (Passthru /
+flow ID for spoken reminders, DLT template IDs for SMS) and note the values in
+docs/DEPLOY.md. Inbound calls on an ExoPhone need an Exotel call flow (Passthru /
 Programmable Connect) pointed at this app; that wiring is not built yet.
 """
 
