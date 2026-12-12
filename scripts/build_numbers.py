@@ -23,7 +23,11 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 OUT = ROOT / "app" / "numbers.json"
-SELF_TEST = "tests/test_how_it_decides.py::test_numbers_file_is_computed_and_current"
+# Tests that read the files this run feeds (numbers.json, then the deck built from it).
+SELF_TESTS = (
+    "tests/test_how_it_decides.py::test_numbers_file_is_computed_and_current",
+    "tests/test_deck.py::test_check41_every_number_comes_from_the_build",
+)
 
 
 def run_tests(*target: str) -> dict[str, int]:
@@ -93,9 +97,10 @@ def paid_requests() -> int:
 
 
 def compute(previous: dict[str, Any], with_tests: bool, with_e2e: bool) -> dict[str, Any]:
-    # The freshness test reads this file, so it is left out of the run that writes it.
+    # The freshness tests read this file, so they are left out of the run that writes it.
+    deselect = [f"--deselect={t}" for t in SELF_TESTS]
     unit = (
-        run_tests("tests", "--ignore=tests/e2e", f"--deselect={SELF_TEST}")
+        run_tests("tests", "--ignore=tests/e2e", *deselect)
         if with_tests
         else previous.get("unit_tests")
     )

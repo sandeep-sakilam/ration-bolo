@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-12 19:18 UTC",
+  "generated_at": "2026-12-12 19:28 UTC",
   "unit_tests": {
-    "passed": 372,
+    "passed": 375,
     "failed": 0,
     "skipped": 0
   },
@@ -10,7 +10,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "acceptance_checks": 40,
+  "acceptance_checks": 41,
   "offscript": {
     "utterances": 572,
     "in_scope": 491,

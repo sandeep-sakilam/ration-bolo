@@ -1,6 +1,6 @@
 # Progress
 
-Current: F55 next (`feat/f55-jury-pack`)
+Current: F56 next (`feat/f56-finale-playbook`)
 
 ## Functionality backlog
 
@@ -84,6 +84,6 @@ Version 4 "Round 3 finale" (F47–F57, merge by 13 Dec 2026, 07:00 IST, in order
 - [x] F52 Mentor-ready simulator: guide, try-it tasks, mic help, "what I understood" drawer, phone polish — `feat/f52-mentor-ux`
 - [x] F53 "How it decides" page: live decision trace, fallback ladder, data sources, rules, computed numbers — `feat/f53-how-it-decides`
 - [x] F54 Voice-first completeness: every core task by voice alone, barge-in, dealer voice updates — `feat/f54-voice-complete`
-- [ ] F55 Jury pack: investor deck, 3-minute pitch script, Q&A prep, rebuilt PDF — `feat/f55-jury-pack`
+- [x] F55 Jury pack: investor deck, 3-minute pitch script, Q&A prep, rebuilt PDF — `feat/f55-jury-pack`
 - [ ] F56 Finale playbook: mentor demo script, pre-event checklist, live-link runbook, feedback template — `feat/f56-finale-playbook`
 - [ ] F57 Final review: acceptance checks, corpus, load test, fresh-clone check, numbers refreshed — `feat/f57-final-review`
