@@ -41,6 +41,7 @@
 | 37 | Two browser sessions (visitor cookies) do not see each other's tokens or machine status; requests without the cookie and "Shared demo" use the shared demo | `tests/test_reliability.py::test_check37_…` |
 | 38 | `make loadtest`: 30 concurrent conversations for 3 minutes, zero errors, p95 under 800 ms (provider time excluded) | `docs/eval/LOADTEST.md` |
 | 39 | On a 360 px screen a first-time visitor sees the guide, completes try-it tasks by typing or voice, the drawer shows engine, intent, confidence and the deciding rule; axe passes on the simulator with the guide and drawer open and on `/how-it-decides`, which shows the same call turn by turn on the phone screen (F53) | `tests/e2e/test_mentor.py::test_check39_…`, `tests/e2e/test_accessibility.py` |
+| 40 | Every core task by voice alone in the browser with the speech mock and no tap after the mic: stock, queue, book, change the slot ("time maarchandi" → yes → new time → yes), complaint, ask for a person, nearby accept and decline; barge-in stops a playing reply and listens; dealer voice updates (stock out, stock arrived with kilos, serve next, how many waiting, machine down) are read back and saved only after a spoken yes, and "no" changes nothing; the metrics page shows the share of tasks done by voice alone (F54) | `tests/e2e/test_voice_first.py`, `tests/test_voice_first.py` |
 
 Run everything locally:
 

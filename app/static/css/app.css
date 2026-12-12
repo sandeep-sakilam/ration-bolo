@@ -399,3 +399,5 @@ details.why dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .rules dd { margin: 2px 0 0; color: var(--ink-2); font-size: .92rem; }
 .table-wrap { overflow-x: auto; }
 @media (max-width: 480px) { .trace dl { grid-template-columns: minmax(0, 1fr); } .trace dt { margin-top: 4px; } }
+/* F54 dealer voice read-back */
+.voice-confirm { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-weight: 600; }

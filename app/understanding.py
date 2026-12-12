@@ -75,7 +75,13 @@ REPORT_INTENTS = {
     "report_machine_down": "machine_down",
     "report_queue": "queue_size",
 }
-DEALER_INTENTS = ("dealer_stock_out", "dealer_stock_in", "dealer_machine_down", "dealer_machine_up")
+DEALER_STATUS_INTENTS = (
+    "dealer_stock_out",
+    "dealer_stock_in",
+    "dealer_machine_down",
+    "dealer_machine_up",
+)
+DEALER_INTENTS = (*DEALER_STATUS_INTENTS, "dealer_serve_next", "dealer_waiting")
 MERGED_MIN = 92.0  # whole-phrase similarity needed when one word is off
 NOUN_HEADS = frozenset(
     {"shop", "dukaan", "dukan", "card", "kard", "office", "दुकान", "कार्ड", "షాప్", "కార్డు"}
@@ -465,11 +471,11 @@ def _understand(text: str, pack: Pack) -> Understanding:
     return result
 
 
-def dealer_intent(text: str, pack: Pack) -> str | None:
-    """Dealer status updates by voice ("Biyyam aipoyindi", "Machine down")."""
+def dealer_intent(text: str, pack: Pack, intents: tuple[str, ...] = DEALER_INTENTS) -> str | None:
+    """Dealer updates by voice ("Biyyam aipoyindi", "Machine down", "Next", F54)."""
     tokens = normalise(text)
     best: tuple[int, str] | None = None
-    for intent in DEALER_INTENTS:
+    for intent in intents:
         lists = pack.raw["intents"].get(intent, {})
         longest = 0
         for words in lists.values():

@@ -55,6 +55,8 @@ def test_dealer_line_by_voice_and_level0_counts_as_strong_report(
     db.commit()
     call = Call(db, "+919000001090")
     r = call.say("machine down")
+    assert r.text.startswith("Machine down, sare na?")  # F54: read back first
+    r = call.say("avunu")
     assert r.text.startswith("Status maarchamu: machine down.")
     assert shop.status_machine == "working"  # Level 0: no dealer status, a strong report
     verdict = crowd.verdict(crowd.votes(db, shop), "machine")

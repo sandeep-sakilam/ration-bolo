@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-12 19:03 UTC",
+  "generated_at": "2026-12-12 19:18 UTC",
   "unit_tests": {
-    "passed": 363,
+    "passed": 372,
     "failed": 0,
     "skipped": 0
   },
   "browser_tests": {
-    "passed": 34,
+    "passed": 37,
     "failed": 0,
     "skipped": 0
   },
-  "acceptance_checks": 39,
+  "acceptance_checks": 40,
   "offscript": {
     "utterances": 572,
     "in_scope": 491,

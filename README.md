@@ -36,7 +36,8 @@ Open the live demo in Chrome; it starts on the **call simulator**. No login is n
 5. Call as **Ramu** (Shop 112, no cooperating dealer): *Biyyam vachaya?* is answered from
    cardholder reports and public sales data. Open **/shop/112** for the public page.
 6. Also try **Salma** (Hindi), the **WhatsApp voice note** mode, **Impact metrics** and **Admin**.
-7. Open **How it decides** (`/how-it-decides`): your last call turn by turn (what was heard, the intent, the data read, the rule that decided, the reply and its timing), the fallback ladder with live provider status, the rules in plain words, data freshness and the build's computed numbers.
+7. **Voice alone:** press the mic once and keep talking: after each reply the simulator listens again (barge-in: press the mic to cut a reply short). Change a slot with "time maarchandi" / "change my slot". On the dealer dashboard say "Biyyam vachindi 500 kilolu", "Next" or "Entha mandi?"; every change is read back and saved only after a yes.
+8. Open **How it decides** (`/how-it-decides`): your last call turn by turn (what was heard, the intent, the data read, the rule that decided, the reply and its timing), the fallback ladder with live provider status, the rules in plain words, data freshness and the build's computed numbers.
 
 On the live demo, speech is heard and replies are spoken by **Sarvam AI**. The demo shops
 are open 8:00–12:00 and 16:00–22:00 IST; outside those hours the app says the shop is

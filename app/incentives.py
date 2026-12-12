@@ -43,6 +43,12 @@ DEALER_KEYS = {
     "3": "dealer_machine_down",
     "4": "dealer_machine_up",
 }
+DEALER_LABELS = {
+    "dealer_stock_in": "rice in stock",
+    "dealer_stock_out": "rice finished",
+    "dealer_machine_down": "machine down",
+    "dealer_machine_up": "machine working",
+}
 CHANGES = {
     "dealer_stock_in": {"stock": "in_stock"},
     "dealer_stock_out": {"stock": "out"},
@@ -94,12 +100,7 @@ def apply_dealer_update(
         arrived = intent == "dealer_stock_in"
     if arrived and send is not None:
         stock_arrived(db, shop, send, "dealer", now)
-    return {
-        "dealer_stock_in": "rice in stock",
-        "dealer_stock_out": "rice finished",
-        "dealer_machine_down": "machine down",
-        "dealer_machine_up": "machine working",
-    }[intent]
+    return DEALER_LABELS[intent]
 
 
 # --- "Rice arrived" broadcast --------------------------------------------------------
