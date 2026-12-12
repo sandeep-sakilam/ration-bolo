@@ -269,6 +269,10 @@
         const li = document.createElement("li");
         li.textContent = `${svc.provider}: ${svc.note}`; list.appendChild(li);
       }
+      if (s.language_model_fallback) {
+        const li = document.createElement("li");
+        li.textContent = `Language-model understanding fallback: ${s.language_model_fallback.note}`; list.appendChild(li);
+      }
       if (hours) {
         const li = document.createElement("li");
         li.textContent = `Demo shop hours (${hours.mode}): ${hours.label}`; list.appendChild(li);

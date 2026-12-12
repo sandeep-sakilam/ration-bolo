@@ -36,6 +36,7 @@
 | 32 | Every reply of checks 30–31 fits the length budget and has no "HH:MM" advice time | `tests/test_closed_shop.py` (`_check_budget`) |
 | 33 | `DEMO_HOURS=continuous` at 14:00 IST: Lakshmi's flow gives open-shop replies and machine down offers Shop 112 "go now"; `standard` unchanged | `tests/test_demo_hours.py::test_check33_…` |
 | 34 | `make offscript`: rules-only accuracy on the 572-utterance off-script corpus (targets and measured results in `docs/eval/OFFSCRIPT.md`) | `tests/test_offscript.py` |
+| 35 | Mocked fallback: unclear words the mock maps to an intent go through read-back and a spoken yes; invalid, unknown, out-of-range or slow answers give the clarifying reply; no card or phone digits are sent | `tests/test_llm_fallback.py::test_check35_…` |
 
 Run everything locally:
 

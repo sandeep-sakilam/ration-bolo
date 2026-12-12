@@ -13,7 +13,7 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 
 **Targets (F49):** at least 90% in-scope accuracy overall and 85% in each language (met: see below); zero wrong actions on the whole corpus and the held-out set at the same level (**not yet met**: see the failures list). A *wrong action* here means the rules picked an action intent (book, complaint, cancel, report, check-in) the caller did not mean. In the live dialogue every action is still read back and saved only after a spoken yes, so a wrong guess asks a wrong question but cannot save anything on its own.
 
-The fallback column is not shown: run `python scripts/offscript.py --fallback` with `LLM_FALLBACK=on` and `SARVAM_API_KEY` set to add it.
+**Language-model fallback: not run in this build** (no `SARVAM_API_KEY` in the build session, so no real requests were made). To add the fallback column, run `LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` (at most 300 requests; each run is appended to `docs/eval/CALL_LOG.md`).
 
 ## Accuracy per language (rules only)
 
