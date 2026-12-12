@@ -56,7 +56,34 @@
     "vachayi",
     "వచ్చాయా",
     "sarukulu",
-    "rationu"
+    "rationu",
+    "saruku",
+    "సరుకు",
+    "సరుకులు",
+    "రేషన్",
+    "untaya",
+    "vachinda",
+    "వచ్చిందా",
+    "panchutunnara",
+    "istara",
+    "vastundi",
+    "వస్తుంది",
+    "biyam",
+    "beeyam",
+    "bhiyyam",
+    "godhumalu",
+    "chakkera",
+    "pappu",
+    "vastaya",
+    "istunnara",
+    "dorukutunda",
+    "undaa",
+    "unda",
+    "గోధుమలు",
+    "చక్కెర",
+    "ఇస్తున్నారా",
+    "దొరుకుతుందా",
+    "బియ్యం వచ్చిందా"
    ],
    "hi": [
     "chawal",
@@ -66,18 +93,64 @@
     "aaya",
     "आया",
     "aaya kya",
-    "maal"
+    "maal",
+    "anaj",
+    "gehun",
+    "milega",
+    "aa jayega",
+    "chaawal",
+    "chaval",
+    "rashan",
+    "anaaj",
+    "gehu",
+    "cheeni",
+    "shakkar",
+    "daal",
+    "saman",
+    "saaman",
+    "mil raha",
+    "bat raha",
+    "baant",
+    "vitran",
+    "सामान",
+    "माल",
+    "गेहूं",
+    "चीनी",
+    "अनाज",
+    "वितरण",
+    "मिलेगा"
    ],
    "ur": [
     "chawal",
     "ration",
-    "aaya"
+    "aaya",
+    "ghalla",
+    "anaaj",
+    "chaval",
+    "maal"
    ],
    "en": [
     "rice",
     "ration",
     "stock",
-    "arrived"
+    "arrived",
+    "rise",
+    "wheat",
+    "grain",
+    "grains",
+    "sugar",
+    "available",
+    "distributing",
+    "distribution",
+    "entitlement",
+    "supply",
+    "quota",
+    "provisions",
+    "items",
+    "dal",
+    "kerosene",
+    "is there stock",
+    "given this month"
    ]
   },
   "queue": {
@@ -93,7 +166,24 @@
     "క్యూ",
     "రష్",
     "జనం",
-    "ఎంతసేపు"
+    "ఎంతసేపు",
+    "entha time",
+    "entha sepu",
+    "sepu",
+    "chala mandi",
+    "mandi",
+    "wait",
+    "ఎంత సేపు",
+    "సేపు",
+    "రష్ ఎక్కువ",
+    "janalu",
+    "time padutundi",
+    "waiting",
+    "khaali",
+    "kaaliga",
+    "rush unda",
+    "ఖాళీగా",
+    "జనం ఎక్కువ"
    ],
    "hi": [
     "kitne log",
@@ -101,17 +191,56 @@
     "line",
     "लाइन",
     "bheed",
-    "भीड़"
+    "भीड़",
+    "kitna time",
+    "kitni der",
+    "der lagegi",
+    "intezaar",
+    "wait",
+    "kitne aadmi",
+    "aadmi",
+    "rush",
+    "कितनी देर",
+    "देर",
+    "bheer",
+    "khali",
+    "khaali",
+    "bahut log",
+    "lambi line",
+    "कितना समय",
+    "इंतजार",
+    "भीड़ है"
    ],
    "ur": [
     "kitne log",
-    "line"
+    "line",
+    "intezaar",
+    "qatar",
+    "kitni der",
+    "log",
+    "bheed",
+    "der"
    ],
    "en": [
     "queue",
     "line",
     "how many people",
-    "how many"
+    "how many",
+    "wait",
+    "waiting",
+    "waiting time",
+    "how long",
+    "crowd",
+    "rush",
+    "people",
+    "long line",
+    "busy",
+    "crowded",
+    "free now",
+    "empty",
+    "number of people",
+    "how much time",
+    "time will it take"
    ]
   },
   "book": {
@@ -120,27 +249,72 @@
     "slot",
     "buk",
     "బుక్",
-    "repu",
-    "రేపు",
-    "time ivvandi"
+    "time ivvandi",
+    "time kavali",
+    "slot ivvandi",
+    "టైం ఇవ్వండి",
+    "టైం కావాలి",
+    "బుకింగ్",
+    "time fix",
+    "peru raayandi",
+    "number ivvandi",
+    "వంతు",
+    "స్లాట్"
    ],
    "hi": [
     "book",
     "slot",
     "बुक",
-    "kal",
-    "कल",
-    "booking"
+    "booking",
+    "time chahiye",
+    "time milega",
+    "time de do",
+    "number laga",
+    "waqt chahiye",
+    "टाइम चाहिए",
+    "बुकिंग",
+    "book kar",
+    "नंबर लगा दो",
+    "number laga do",
+    "waqt de dijiye",
+    "waqt de do",
+    "number lagao",
+    "naam likh",
+    "naam likho",
+    "baari",
+    "समय दे",
+    "नंबर लगाओ"
    ],
    "ur": [
     "book",
-    "kal"
+    "waqt muqarrar",
+    "waqt chahiye",
+    "booking",
+    "waqt de dijiye",
+    "waqt dein",
+    "naam darj",
+    "naam likh dijiye"
    ],
    "en": [
     "book",
     "slot",
     "booking",
-    "tomorrow"
+    "reserve",
+    "appointment",
+    "time slot",
+    "give me a time",
+    "book me",
+    "fix a time",
+    "schedule",
+    "token for",
+    "boo king",
+    "book it",
+    "book for",
+    "register me",
+    "put my name",
+    "my turn",
+    "booking for",
+    "book a"
    ]
   },
   "complaint": {
@@ -148,7 +322,18 @@
     "takkuva",
     "తక్కువ",
     "complaint",
-    "takkuva ichharu"
+    "takkuva ichharu",
+    "takkuva ichcharu",
+    "full ga ivvadu",
+    "katchesi",
+    "mosam",
+    "thakkuva",
+    "takkuva istunnadu",
+    "full ga ivvaledu",
+    "tukkam",
+    "katchesadu",
+    "మోసం",
+    "తక్కువ ఇచ్చారు"
    ],
    "hi": [
     "kam",
@@ -156,17 +341,53 @@
     "kam mila",
     "shikayat",
     "शिकायत",
-    "complaint"
+    "complaint",
+    "kam diya",
+    "kam de raha",
+    "poora nahi",
+    "kaat leta",
+    "katauti",
+    "beimaani",
+    "dhokha",
+    "कम दिया",
+    "kam de",
+    "adhoora",
+    "kaat",
+    "tol",
+    "chori",
+    "धोखा",
+    "बेईमानी"
    ],
    "ur": [
     "kam",
-    "shikayat"
+    "shikayat",
+    "beimaani",
+    "kam diya",
+    "tol mein",
+    "dhoka",
+    "kam mila"
    ],
    "en": [
     "complaint",
     "less",
     "short",
-    "short ration"
+    "short ration",
+    "only got",
+    "gave only",
+    "cheating",
+    "cheated",
+    "underweight",
+    "not full",
+    "less ration",
+    "not giving full",
+    "only gave",
+    "gave me only",
+    "fraud",
+    "weighing",
+    "less quantity",
+    "deducted",
+    "missing kilos",
+    "not proper weight"
    ]
   },
   "end": {
@@ -176,7 +397,13 @@
     "dhanyavaadalu",
     "ధన్యవాదాలు",
     "bye",
-    "inkem ledu"
+    "inkem ledu",
+    "untanu",
+    "phone pedtanu",
+    "chalu andi",
+    "sare andi chalu",
+    "inka emi ledu",
+    "vellosta"
    ],
    "hi": [
     "bas",
@@ -185,17 +412,35 @@
     "धन्यवाद",
     "shukriya",
     "bye",
-    "aur kuch nahi"
+    "aur kuch nahi",
+    "rakhta hoon",
+    "bas itna",
+    "phone rakh",
+    "theek hai bas",
+    "chaliye",
+    "alvida",
+    "ठीक है बस"
    ],
    "ur": [
     "shukriya",
-    "bas"
+    "bas",
+    "khuda hafiz",
+    "allah hafiz"
    ],
    "en": [
     "bye",
     "thank you",
     "thanks",
-    "nothing else"
+    "nothing else",
+    "thats all",
+    "that is all",
+    "wrong number",
+    "ok bye",
+    "see you",
+    "goodbye",
+    "good bye",
+    "that will do",
+    "done"
    ]
   },
   "dealer_stock_out": {
@@ -290,79 +535,211 @@
    "te": [
     "biyyam vachindi",
     "stock vachindi",
-    "vachindi"
+    "vachindi",
+    "ippude vachayi",
+    "ippude vachindi",
+    "ఇప్పుడే బియ్యం వచ్చాయి",
+    "వచ్చాయి"
    ],
    "hi": [
     "chawal aa gaya",
     "ration aa gaya",
-    "aa gaya"
+    "aa gaya",
+    "abhi aaya",
+    "aa gaya hai",
+    "अभी चावल आ गया"
    ],
    "en": [
     "rice has arrived",
     "rice arrived",
-    "stock arrived"
+    "stock arrived",
+    "lorry came",
+    "unloading",
+    "bags are here",
+    "has come just now",
+    "came just now"
+   ],
+   "ur": [
+    "abhi aaya",
+    "aa gaya hai"
    ]
   },
   "report_stock_out": {
    "te": [
     "biyyam ledu",
     "stock ledu",
-    "biyyam aipoyindi"
+    "biyyam aipoyindi",
+    "aipoyindi",
+    "aipoyayi",
+    "saruku aipoyindi",
+    "stock ledu antunnaru",
+    "స్టాక్ లేదు",
+    "అయిపోయాయి",
+    "అయిపోయింది"
    ],
    "hi": [
     "chawal nahi hai",
     "chawal khatam",
-    "stock nahi hai"
+    "stock nahi hai",
+    "khatam",
+    "khatam ho gaya",
+    "stock khatam",
+    "खत्म",
+    "chawal nahi"
    ],
    "en": [
     "no rice",
     "rice finished",
-    "out of stock"
+    "out of stock",
+    "rice is over",
+    "is over",
+    "finished",
+    "no stock",
+    "stock over"
+   ],
+   "ur": [
+    "khatam",
+    "ghalla khatam"
    ]
   },
   "report_machine_down": {
    "te": [
     "machine pani cheyyatledu",
     "machine aagipoyindi",
-    "machine down"
+    "machine down",
+    "velimudra",
+    "biometric",
+    "server down",
+    "machine panicheyatledu",
+    "work avvatledu",
+    "మెషిన్ పని చేయట్లేదు",
+    "మెషిన్",
+    "machine raavatledu",
+    "server problem",
+    "net ledu",
+    "otp raavatledu",
+    "వేలిముద్ర"
    ],
    "hi": [
     "machine kharab",
     "machine band",
-    "machine down"
+    "machine down",
+    "machine nahi chal",
+    "server down",
+    "biometric fail",
+    "kharab",
+    "masheen kharab",
+    "machine bandh",
+    "machine chalu nahi",
+    "net nahi",
+    "otp nahi",
+    "angootha nahi",
+    "मशीन खराब",
+    "सर्वर डाउन"
    ],
    "en": [
     "machine down",
     "machine not working",
-    "machine broken"
+    "machine broken",
+    "thumb machine",
+    "fingerprint",
+    "biometric",
+    "bio metric",
+    "server down",
+    "server is down",
+    "machine problem",
+    "not taking thumb",
+    "network",
+    "pos machine",
+    "e pos",
+    "epos",
+    "otp not coming",
+    "server problem",
+    "link down",
+    "finger not coming",
+    "thumb not"
+   ],
+   "ur": [
+    "machine kharab",
+    "server down",
+    "machine band hai"
    ]
   },
   "report_queue": {
    "te": [
-    "ikkada"
+    "ikkada",
+    "mandi",
+    "మంది",
+    "unnaru",
+    "ఇక్కడ"
    ],
    "hi": [
-    "yahan"
+    "yahan",
+    "log",
+    "लोग",
+    "aadmi",
+    "khade",
+    "खड़े",
+    "यहां"
    ],
    "en": [
-    "here"
+    "here",
+    "people",
+    "persons",
+    "waiting now"
+   ],
+   "ur": [
+    "log",
+    "qatar"
    ]
   },
   "checkin": {
    "te": [
     "shop daggara unnanu",
     "nenu shop daggara",
-    "ikkade unnanu"
+    "ikkade unnanu",
+    "vachesanu",
+    "line lo nilchunna",
+    "daggara unnanu",
+    "వచ్చేశాను",
+    "line lo unnanu",
+    "shop bayata",
+    "లైన్ లో ఉన్నాను"
    ],
    "hi": [
     "dukaan par hoon",
     "main dukaan par",
-    "yahan hoon"
+    "yahan hoon",
+    "pahunch gaya",
+    "pahunch gayi",
+    "dukaan pe hoon",
+    "पहुंच गया",
+    "दुकान पहुंच",
+    "line mein hoon",
+    "shop ke bahar",
+    "dukaan ke bahar",
+    "लाइन में हूं"
    ],
    "en": [
     "at the shop",
     "i am at the shop",
-    "im at the shop"
+    "im at the shop",
+    "reached",
+    "i have reached",
+    "i am here",
+    "standing outside",
+    "came for my slot",
+    "am at shop",
+    "outside the shop",
+    "i am in the line",
+    "standing in line",
+    "outside shop",
+    "i am near the shop"
+   ],
+   "ur": [
+    "pahunch gaya",
+    "maujood hoon",
+    "dukaan ke bahar hoon"
    ]
   },
   "nearby_yes": {
@@ -425,9 +802,355 @@
     "stop alerts",
     "stop notifications"
    ]
+  },
+  "cancel_booking": {
+   "en": [
+    "cancel",
+    "change my time",
+    "change the time",
+    "change my slot",
+    "reschedule",
+    "remove my booking",
+    "remove it",
+    "can sell my booking",
+    "postpone",
+    "shift my slot",
+    "move my slot",
+    "delete my booking",
+    "cannot come",
+    "cant come",
+    "drop my slot"
+   ],
+   "hi": [
+    "cancel",
+    "radd",
+    "badalna",
+    "badal do",
+    "कैंसिल",
+    "रद्द",
+    "slot hata do",
+    "booking hata do",
+    "booking hatao",
+    "nahi aa paunga",
+    "nahi aaunga",
+    "badlo",
+    "shift kar do",
+    "aage kar do",
+    "booking cancel"
+   ],
+   "te": [
+    "cancel",
+    "teeseyandi",
+    "marchali",
+    "marchandi",
+    "raalenu",
+    "క్యాన్సిల్",
+    "మార్చాలి",
+    "మార్చండి",
+    "raddu",
+    "raanu",
+    "vaayida",
+    "booking cancel",
+    "time maarchandi",
+    "time marchandi"
+   ],
+   "ur": [
+    "mansookh",
+    "tabdeel",
+    "cancel",
+    "nahi aa sakunga",
+    "nahi aa sakti"
+   ]
+  },
+  "human": {
+   "en": [
+    "talk to a person",
+    "speak to",
+    "talk to",
+    "human",
+    "customer care",
+    "helpline",
+    "operator",
+    "inspector",
+    "dealer number",
+    "dealer phone",
+    "talk to officer",
+    "speak to officer",
+    "to the officer",
+    "talk to the dealer",
+    "agent",
+    "call centre",
+    "call center",
+    "contact number",
+    "phone number of",
+    "real person",
+    "someone"
+   ],
+   "hi": [
+    "baat karao",
+    "baat karni",
+    "baat karwa",
+    "adhikari",
+    "helpline",
+    "insaan",
+    "बात कराइए",
+    "अधिकारी",
+    "kisi se baat",
+    "aadmi se baat",
+    "afsar",
+    "customer care",
+    "number do",
+    "कोई आदमी"
+   ],
+   "te": [
+    "matladali",
+    "matladinchandi",
+    "manishi",
+    "helpline",
+    "connect cheyyandi",
+    "మాట్లాడాలి",
+    "ఆఫీసర్",
+    "officer tho",
+    "adhikari tho",
+    "adhikari",
+    "number ivvandi",
+    "evarito",
+    "customer care"
+   ],
+   "ur": [
+    "baat karwaiye",
+    "afsar",
+    "sahab ka number",
+    "number inayat",
+    "zimmedar",
+    "afsar se"
+   ]
+  },
+  "info_about": {
+   "en": [
+    "what is this",
+    "who are you",
+    "what service",
+    "how does this",
+    "robot",
+    "what can you do",
+    "who is speaking",
+    "is this service",
+    "what do you do",
+    "ration bolo",
+    "are you ai",
+    "is this a computer",
+    "how this works"
+   ],
+   "hi": [
+    "kaun bol",
+    "aap kaun",
+    "kya service",
+    "ye kya hai",
+    "kya kya hota",
+    "कौन सी सेवा",
+    "आप कौन",
+    "kaun ho",
+    "kya kaam",
+    "ration bolo kya",
+    "यह क्या है"
+   ],
+   "te": [
+    "meeru evaru",
+    "e service",
+    "idi enti",
+    "evaru matladutunnaru",
+    "ఈ సేవ",
+    "మీరు ఎవరు",
+    "emi chestaru",
+    "idi emiti",
+    "ration bolo ante"
+   ],
+   "ur": [
+    "aap kaun",
+    "kaun sahab",
+    "kaun hain",
+    "ye kya hai"
+   ]
+  },
+  "info_nfsa": {
+   "en": [
+    "per head",
+    "per person",
+    "each person",
+    "nfsa",
+    "n f s a",
+    "food security",
+    "antyodaya",
+    "entitled",
+    "under the act",
+    "how much per person",
+    "per member",
+    "how many kilos per",
+    "food act",
+    "quota per"
+   ],
+   "hi": [
+    "prati vyakti",
+    "fi aadmi",
+    "antyodaya",
+    "kitna anaj milta",
+    "nfsa",
+    "khadya suraksha",
+    "अंत्योदय",
+    "प्रति व्यक्ति",
+    "kitna milta hai",
+    "har vyakti",
+    "ek aadmi ko",
+    "kanoon",
+    "कितना मिलता है"
+   ],
+   "te": [
+    "okkariki",
+    "ahara bhadrata",
+    "hakku",
+    "antyodaya",
+    "nfsa",
+    "en ef es",
+    "ఒక్కరికి",
+    "ఆహార భద్రత",
+    "okkokkariki",
+    "manishiki entha",
+    "manishiki",
+    "chattam"
+   ],
+   "ur": [
+    "fi aadmi",
+    "qanoon",
+    "antyodaya",
+    "har shakhs",
+    "fi shakhs"
+   ]
+  },
+  "info_card": {
+   "en": [
+    "new ration card",
+    "new card",
+    "apply for",
+    "add name",
+    "add my",
+    "duplicate",
+    "card lost",
+    "application for card",
+    "name in the card",
+    "name added",
+    "apply card",
+    "register card",
+    "remove name",
+    "address change",
+    "new member",
+    "lost card",
+    "ekyc",
+    "e kyc",
+    "aadhaar",
+    "aadhar",
+    "kyc",
+    "card renewal"
+   ],
+   "hi": [
+    "naya card",
+    "naya ration card",
+    "card kaise",
+    "naam judwana",
+    "naam jod",
+    "duplicate",
+    "kho gaya",
+    "banwana",
+    "banega",
+    "नया राशन कार्ड",
+    "नाम जुड़वाना",
+    "कार्ड में",
+    "card banwana",
+    "naam hatana",
+    "naam katwana",
+    "pata badalna",
+    "aadhar link",
+    "kyc",
+    "card kho",
+    "राशन कार्ड कैसे"
+   ],
+   "te": [
+    "kotha card",
+    "kotha ration card",
+    "peru add",
+    "peru cherchali",
+    "card poyindi",
+    "duplicate",
+    "కొత్త రేషన్ కార్డు",
+    "పేరు చేర్చాలి",
+    "కార్డులో",
+    "card ela",
+    "peru teeseyali",
+    "address marchali",
+    "aadhar link",
+    "kyc",
+    "card kavali"
+   ],
+   "ur": [
+    "naya card",
+    "darj karwana",
+    "banwane",
+    "naam darj",
+    "kard kaise",
+    "card banwana",
+    "card gum"
+   ]
+  },
+  "info_complain": {
+   "en": [
+    "where should i complain",
+    "where to complain",
+    "how to complain",
+    "complaint number",
+    "official complaint",
+    "how to give complaint",
+    "toll free",
+    "complaint helpline",
+    "report the dealer",
+    "whom to complain",
+    "where can i complain"
+   ],
+   "hi": [
+    "complain kahan",
+    "shikayat kahan",
+    "shikayat kaise",
+    "complaint ka number",
+    "शिकायत कहां",
+    "कहां दर्ज",
+    "kis se shikayat",
+    "shikayat ka number",
+    "kahan shikayat",
+    "complaint kahan"
+   ],
+   "te": [
+    "complaint ekkada",
+    "complaint ela",
+    "firyadu ekkada",
+    "ఫిర్యాదు ఎక్కడ",
+    "evariki complaint",
+    "complaint number",
+    "firyadu ela"
+   ],
+   "ur": [
+    "shikayat kahan",
+    "darj karwayein",
+    "kis se shikayat",
+    "shikayat ka number"
+   ]
   }
  },
  "intent_priority": [
+  "info_nfsa",
+  "info_card",
+  "info_about",
+  "human",
+  "info_complain",
+  "cancel_booking",
   "complaint",
   "report_queue",
   "report_stock_out",
@@ -576,7 +1299,17 @@
    "ఇరవై": 20,
    "ఇరవై నాలుగు": 24,
    "పద్దెనిమిది": 18,
-   "ముప్పై": 30
+   "ముప్పై": 30,
+   "పదకొండు": 11,
+   "పన్నెండు": 12,
+   "పదమూడు": 13,
+   "పద్నాలుగు": 14,
+   "పదహారు": 16,
+   "పదిహేడు": 17,
+   "పంతొమ్మిది": 19,
+   "ఇరవై ఐదు": 25,
+   "నలభై": 40,
+   "యాభై": 50
   },
   "hi": {
    "shunya": 0,
@@ -704,7 +1437,21 @@
    "अठारह": 18,
    "बीस": 20,
    "चौबीस": 24,
-   "तीस": 30
+   "तीस": 30,
+   "ग्यारह": 11,
+   "बारह": 12,
+   "तेरह": 13,
+   "चौदह": 14,
+   "सोलह": 16,
+   "सत्रह": 17,
+   "उन्नीस": 19,
+   "इक्कीस": 21,
+   "बाईस": 22,
+   "तेईस": 23,
+   "पच्चीस": 25,
+   "पैंतीस": 35,
+   "चालीस": 40,
+   "पचास": 50
   },
   "ur": {
    "shunya": 0,
@@ -947,7 +1694,11 @@
    "సరే",
    "haa",
    "aunu",
-   "ok"
+   "ok",
+   "avnu",
+   "aunu andi",
+   "sare andi",
+   "ok andi"
   ],
   "hi": [
    "haan",
@@ -957,7 +1708,12 @@
    "ha",
    "theek hai",
    "ji",
-   "hau"
+   "hau",
+   "bilkul",
+   "sahi",
+   "haanji",
+   "ji haan",
+   "zaroor"
   ],
   "ur": [
    "haan",
@@ -969,7 +1725,14 @@
    "ok",
    "okay",
    "correct",
-   "right"
+   "right",
+   "s",
+   "yes please",
+   "sure",
+   "yep",
+   "go ahead",
+   "fine",
+   "alright"
   ]
  },
  "no": {
@@ -996,7 +1759,11 @@
    "no",
    "nope",
    "wrong",
-   "not"
+   "not",
+   "no no",
+   "dont",
+   "do not",
+   "cancel that"
   ]
  },
  "day_words": {
@@ -1033,6 +1800,23 @@
    ],
    "en": [
     "tomorrow"
+   ]
+  },
+  "day_after": {
+   "te": [
+    "ellundi",
+    "ఎల్లుండి"
+   ],
+   "hi": [
+    "parson",
+    "परसों"
+   ],
+   "ur": [
+    "parson"
+   ],
+   "en": [
+    "day after tomorrow",
+    "day after"
    ]
   }
  },
@@ -1286,9 +2070,9 @@
    "en": "{due} kg was due and you got {kg} kg. That is the full amount."
   },
   "sorry": {
-   "te": "Kshaminchandi, ardham kaaledu. Dayachesi malli cheppandi.",
-   "hi": "Maaf kijiye, samajh nahi aaya. Kripya phir se boliye.",
-   "en": "Sorry, I didn't catch that. Please say it again."
+   "te": "Kshaminchandi, ardham kaaledu. 'Biyyam vachaya?' leda 'Slot book cheyyandi' ani cheppandi.",
+   "hi": "Maaf kijiye, samajh nahi aaya. 'Chawal aaya kya?' ya 'Slot book karo' boliye.",
+   "en": "Sorry, I didn't catch that. You can say 'Has rice come?' or 'Book a slot'."
   },
   "menu": {
    "te": "Stock kosam 1, line kosam 2, booking kosam 3, takkuva ration kosam 4 nokkandi.",
@@ -1624,6 +2408,61 @@
    "te": "{opens} terustaru, appudu sadharananga {minutes} nimishala wait.",
    "hi": "{opens} khulegi, tab aam taur par {minutes} minute ka intezaar.",
    "en": "It opens {opens}, usually about {minutes} minutes' wait then."
+  },
+  "stock_yes_short": {
+   "te": "Avunu, biyyam vachindi, mee kutumbaniki {kg} kilolu.",
+   "hi": "Haan, chawal aa gaya hai, aapke parivaar ke liye {kg} kilo.",
+   "en": "Yes, rice has come, {kg} kg for your family."
+  },
+  "info_about": {
+   "te": "Nenu Ration Bolo, mee ration shop kosam phone sahayakudini. Biyyam, line, slot booking, takkuva ration complaint anni maatalatho cheyyavachu.",
+   "hi": "Main Ration Bolo hoon, aapki ration dukaan ka phone sahayak. Chawal, line, slot booking aur kam ration ki shikayat, sab bolkar kar sakte hain.",
+   "en": "I'm Ration Bolo, a phone helper for your ration shop. You can check rice, hear the line, book a slot or report short rations, all by speaking."
+  },
+  "info_nfsa": {
+   "te": "Aahara bhadrata chattam prakaram prati vyaktiki nelaku {nfsa_kg} kilolu, Antyodaya kutumbaniki {aay_kg} kilolu; ee rashtramlo prati vyaktiki {kg} kilolu. Mee kutumbaniki entha ani 'biyyam vachaya' ani adagandi.",
+   "hi": "Khadya suraksha kanoon mein har vyakti ko mahine mein {nfsa_kg} kilo, Antyodaya parivaar ko {aay_kg} kilo; is rajya mein har vyakti ko {kg} kilo. Apne parivaar ka hissa jaanne ke liye 'chawal aaya kya' poochhiye.",
+   "en": "Under the food security law each person gets {nfsa_kg} kg a month and an Antyodaya family {aay_kg} kg; in this state each person gets {kg} kg. Ask 'has rice come?' to hear your family's share."
+  },
+  "info_card": {
+   "te": "Kotha card leda peru cherchadaniki Civil Supplies office leda seva kendram lo darakhastu ivvandi, Aadhaar teesukellandi. Card unte biyyam leda slot gurinchi ikkade adagavachu.",
+   "hi": "Naya card ya naam judwane ke liye Civil Supplies daftar ya seva kendra mein aavedan dijiye, Aadhaar saath le jaiye. Card ho to chawal ya slot ke baare mein yahin poochh sakte hain.",
+   "en": "For a new card or to add a name, apply at the Civil Supplies office or a service centre with your Aadhaar. If you have a card, ask me about rice or a slot here."
+  },
+  "info_complain": {
+   "te": "Takkuva ichchina ration gurinchi ikkade complaint cheyyavachu: 'naku 15 kilolu ichcharu' ani cheppandi. Vaaram lo parishkaram kakapote adhikarulaku pampistamu.",
+   "hi": "Kam ration ki shikayat yahin kar sakte hain: 'mujhe 15 kilo mila' boliye. Ek hafte mein hal na ho to hum adhikariyon tak bhejte hain.",
+   "en": "You can complain right here: say 'I got only 15 kilos'. If it isn't resolved in a week, we take it to the officials."
+  },
+  "human": {
+   "te": "Dealer ni shop lo kalavavachu. Complaint kavalante ikkade 'takkuva ichcharu' ani cheppandi.",
+   "hi": "Dealer se dukaan par mil sakte hain. Shikayat ke liye yahin 'kam mila' boliye.",
+   "en": "You can meet the dealer at the shop. To complain, just say 'I got less' here."
+  },
+  "human_helpline": {
+   "te": "Dealer ni shop lo kalavavachu, leda rashtra helpline {helpline} ki cheyyandi. Complaint kavalante ikkade 'takkuva ichcharu' ani cheppandi.",
+   "hi": "Dealer se dukaan par mil sakte hain, ya rajya helpline {helpline} par call karein. Shikayat ke liye yahin 'kam mila' boliye.",
+   "en": "You can meet the dealer at the shop, or call the state helpline {helpline}. To complain, just say 'I got less' here."
+  },
+  "cancel_confirm": {
+   "te": "{day} {time} ki mee slot, token {token}, cancel cheyyala?",
+   "hi": "{day} {time} baje ka aapka slot, token {token}, cancel karein?",
+   "en": "Cancel your slot {day} at {time}, token {token}?"
+  },
+  "cancelled": {
+   "te": "Sare, mee slot cancel chesamu.",
+   "hi": "Theek hai, aapka slot cancel kar diya.",
+   "en": "Done, your slot is cancelled."
+  },
+  "no_booking": {
+   "te": "Meeku ippudu e slot ledu.",
+   "hi": "Abhi aapka koi slot nahi hai.",
+   "en": "You have no slot booked right now."
+  },
+  "cancel_kept": {
+   "te": "Sare, mee slot alaage untundi.",
+   "hi": "Theek hai, aapka slot bana rahega.",
+   "en": "Okay, your slot stays as it is."
   }
  },
  "default_busy_pattern": {
@@ -1713,5 +2552,292 @@
     "night": "night"
    }
   }
+ },
+ "question_words": {
+  "en": [],
+  "hi": [
+   "kya",
+   "kab",
+   "kaise",
+   "kahan",
+   "kitna",
+   "kitne",
+   "kaun",
+   "kyun",
+   "क्या",
+   "कब",
+   "कैसे",
+   "कहां",
+   "कितना",
+   "कितने",
+   "kaisa",
+   "kaisi",
+   "kaisa hai"
+  ],
+  "te": [
+   "vachaya",
+   "vachinda",
+   "ledha",
+   "leda",
+   "ela",
+   "ekkada",
+   "enti",
+   "emiti",
+   "eppudu",
+   "untaya",
+   "istara",
+   "వచ్చాయా",
+   "వచ్చిందా",
+   "లేదా",
+   "ఎలా",
+   "ఎక్కడ",
+   "ఎప్పుడు"
+  ],
+  "ur": [
+   "kya",
+   "kab",
+   "kaise",
+   "kahan"
+  ]
+ },
+ "question_starts": {
+  "en": [
+   "has",
+   "is",
+   "are",
+   "will",
+   "did",
+   "does",
+   "do",
+   "can",
+   "what",
+   "when",
+   "where",
+   "how",
+   "why",
+   "which",
+   "any"
+  ]
+ },
+ "question_phrases": {
+  "en": [
+   "or not"
+  ],
+  "hi": [
+   "ya nahi",
+   "ki nahi",
+   "या नहीं"
+  ],
+  "te": [
+   "ledha",
+   "leda"
+  ],
+  "ur": [
+   "ya nahi"
+  ]
+ },
+ "fillers": {
+  "en": [
+   "hello",
+   "hi",
+   "sir",
+   "madam",
+   "mam",
+   "umm",
+   "um",
+   "uh",
+   "actually",
+   "please",
+   "ok",
+   "okay",
+   "so",
+   "and",
+   "yes",
+   "listen"
+  ],
+  "hi": [
+   "bhaiya",
+   "bhai",
+   "ji",
+   "namaste",
+   "haan",
+   "arey",
+   "arre",
+   "achha",
+   "suniye"
+  ],
+  "te": [
+   "anna",
+   "akka",
+   "andi",
+   "namaskaram",
+   "ayya",
+   "amma",
+   "babu",
+   "hello"
+  ],
+  "ur": [
+   "janab",
+   "assalam",
+   "alaikum",
+   "salaam",
+   "sahab",
+   "huzoor"
+  ]
+ },
+ "goods_words": {
+  "en": [
+   "rice",
+   "rise",
+   "ration",
+   "stock",
+   "grain",
+   "grains",
+   "wheat",
+   "sugar",
+   "dal",
+   "kerosene",
+   "quota",
+   "provisions",
+   "items",
+   "supply",
+   "entitlement"
+  ],
+  "hi": [
+   "chawal",
+   "chaval",
+   "chaawal",
+   "ration",
+   "rashan",
+   "राशन",
+   "चावल",
+   "anaj",
+   "anaaj",
+   "अनाज",
+   "gehun",
+   "gehu",
+   "गेहूं",
+   "cheeni",
+   "shakkar",
+   "चीनी",
+   "daal",
+   "maal",
+   "माल",
+   "saman",
+   "saaman",
+   "सामान",
+   "stock",
+   "quota"
+  ],
+  "te": [
+   "biyyam",
+   "biyam",
+   "beeyam",
+   "bhiyyam",
+   "బియ్యం",
+   "ration",
+   "rationu",
+   "రేషన్",
+   "saruku",
+   "sarukulu",
+   "సరుకు",
+   "సరుకులు",
+   "godhumalu",
+   "గోధుమలు",
+   "chakkera",
+   "చక్కెర",
+   "pappu",
+   "stock"
+  ],
+  "ur": [
+   "chawal",
+   "chaval",
+   "ration",
+   "ghalla",
+   "anaaj",
+   "maal"
+  ]
+ },
+ "first_person": {
+  "en": [
+   "i",
+   "im",
+   "me",
+   "we",
+   "reached"
+  ],
+  "hi": [
+   "main",
+   "mai",
+   "mein",
+   "hum",
+   "hoon",
+   "hu",
+   "pahunch",
+   "pahuncha",
+   "मैं",
+   "हूं"
+  ],
+  "te": [
+   "nenu",
+   "memu",
+   "unnanu",
+   "unna",
+   "vachesanu",
+   "నేను",
+   "ఉన్నాను",
+   "వచ్చేశాను"
+  ],
+  "ur": [
+   "main",
+   "hum",
+   "hoon",
+   "maujood"
+  ]
+ },
+ "time_words": {
+  "en": [
+   "o",
+   "clock",
+   "oclock",
+   "at",
+   "for",
+   "around",
+   "am",
+   "pm",
+   "slot",
+   "time"
+  ],
+  "hi": [
+   "baje",
+   "ko",
+   "ka",
+   "ki",
+   "ke",
+   "liye",
+   "time",
+   "टाइम",
+   "बजे"
+  ],
+  "te": [
+   "gantalaku",
+   "ki",
+   "ku",
+   "ko",
+   "time",
+   "టైం",
+   "గంటలకు"
+  ],
+  "ur": [
+   "baje",
+   "ke",
+   "liye",
+   "waqt"
+  ]
+ },
+ "nfsa": {
+  "kg_per_person": 5,
+  "antyodaya_kg_per_family": 35,
+  "basis": "National Food Security Act, 2013, Section 3 and Schedule I"
  }
 }
