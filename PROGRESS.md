@@ -1,6 +1,6 @@
 # Progress
 
-Current: F50 next (`feat/f50-llm-fallback`)
+Current: F51 next (`feat/f51-reliability`)
 
 ## Functionality backlog
 
@@ -79,7 +79,7 @@ Version 4 "Round 3 finale" (F47–F57, merge by 13 Dec 2026, 07:00 IST, in order
 - [x] F47 Version 4 spec: SPEC.md, PROGRESS.md, CLAUDE.md working rules — `docs/spec-v4`
 - [x] F48 Finale demo hours: `DEMO_HOURS=continuous` keeps demo shops open 07:00–23:00, shown on the status page — `feat/f48-demo-hours`
 - [x] F49 Off-script understanding: 500+ utterance corpus, accuracy report, fixes until targets pass, safe handling of the rest — `feat/f49-offscript`
-- [ ] F50 Language-model understanding fallback (closed list, code decides and confirms) — `feat/f50-llm-fallback`
+- [x] F50 Language-model understanding fallback (closed list, code decides and confirms) — `feat/f50-llm-fallback`
 - [ ] F51 Live reliability: timeouts, retries, circuit breakers, per-visitor demo sessions, load test, watchdog — `feat/f51-reliability`
 - [ ] F52 Mentor-ready simulator: guide, try-it tasks, mic help, "what I understood" drawer, phone polish — `feat/f52-mentor-ux`
 - [ ] F53 "How it decides" page: live decision trace, fallback ladder, data sources, rules, computed numbers — `feat/f53-how-it-decides`

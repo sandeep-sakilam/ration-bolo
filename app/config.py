@@ -33,6 +33,8 @@ class Settings(BaseSettings):
 
     # Sarvam AI (backup speech-to-text and reply voice).
     sarvam_api_key: str = ""
+    llm_fallback: str = "off"  # on: language-model understanding fallback (F50)
+    llm_model: str = "sarvam-105b-conversations"
     sarvam_base_url: str = "https://api.sarvam.ai"
     sarvam_stt_model: str = "saaras:v4"
     sarvam_tts_model: str = "bulbul:v3"

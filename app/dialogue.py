@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import secrets
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -24,6 +25,7 @@ from app import (
     grievance,
     incentives,
     levels,
+    llm,
     nearby,
     publicpds,
     queue,
@@ -92,6 +94,7 @@ class Reply:
     menu: list[dict[str, str]] | None = None
     engine: str = "primary"
     audio_id: str | None = None
+    understood: dict[str, Any] | None = None  # what the rules (or the fallback) understood
 
 
 @dataclass(frozen=True)
@@ -129,6 +132,7 @@ class _Out:
         self.actions: list[dict[str, Any]] = []
         self.expect = "speech"
         self.menu: list[dict[str, str]] | None = None
+        self.understood: dict[str, Any] | None = None
 
     def say(self, key: str, **values: object) -> None:
         self.parts.append((key, values))
@@ -231,6 +235,30 @@ class Dialogue:
                 self._digit(session, event.text.strip(), out)
             else:
                 u = understand(event.text, pack)
+                source, fallback_ms = "rules", None
+                fallback = llm.current()
+                if (
+                    fallback is not None
+                    and session.state in ("main", "menu")
+                    and fallback.needed(u)
+                ):
+                    t0 = time.perf_counter()
+                    better = fallback.resolve(event.text, u, pack)
+                    fallback_ms = round((time.perf_counter() - t0) * 1000)
+                    if better is not None:
+                        u, source = better, "language model fallback"
+                out.understood = {
+                    "transcript": event.text,
+                    "intent": u.intent,
+                    "intents": list(u.intents),
+                    "yes": u.yes,
+                    "no": u.no,
+                    "slots": {"day": u.day, "session": u.session, "kilos": u.kilos,
+                              "numbers": u.numbers[:4]},
+                    "confidence": round(u.confidence, 2) if u.intent else None,
+                    "source": source,
+                    "fallback_ms": fallback_ms,
+                }  # fmt: skip
                 self._log_caller(session, event.text, event, understood=u.understood)
                 if u.switch_to:
                     self._switch_language(session, u.switch_to, out)
@@ -1382,6 +1410,7 @@ class Dialogue:
             actions=out.actions,
             menu=out.menu,
             engine=session.engine,
+            understood=out.understood,
         )
 
     def _goto(self, session: DialogueSession, state: str, out: _Out) -> None:

@@ -244,15 +244,34 @@ def main() -> int:
     args = ap.parse_args()
     results = evaluate()
     note = (
-        "The fallback column is not shown: run `python scripts/offscript.py --fallback` with "
-        "`LLM_FALLBACK=on` and `SARVAM_API_KEY` set to add it."
+        "**Language-model fallback: not run in this build** (no `SARVAM_API_KEY` in the build "
+        "session, so no real requests were made). To add the fallback column, run "
+        "`LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` "
+        "(at most 300 requests; each run is appended to `docs/eval/CALL_LOG.md`)."
     )
     fb_results = None
     if args.fallback:
         from app.llm import build_fallback  # noqa: PLC0415
 
         fallback = build_fallback()
+        if fallback.name == "mock":
+            note = (
+                "**Language-model fallback: not run.** `SARVAM_API_KEY` is not available in this "
+                "environment, so no real requests were made. To add the fallback column, run: "
+                "`LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` "
+                "(at most 300 requests, set by `LLM_CALL_BUDGET`; each run is appended to "
+                "`docs/eval/CALL_LOG.md`)."
+            )
+            (ROOT / "docs" / "eval" / "OFFSCRIPT.md").write_text(
+                report(results, None, note), "utf-8"
+            )
+            print("fallback not run: SARVAM_API_KEY not set")
+            return 0
         fb_results = evaluate(fallback)
+        with (ROOT / "docs" / "eval" / "CALL_LOG.md").open("a", encoding="utf-8") as log:
+            log.write(
+                f"| {time.strftime('%Y-%m-%d %H:%M')} | F50 corpus evaluation | {fallback.name} | {fallback.requests} |\n"
+            )
         lat = sorted(r.latency_ms for r in fb_results if r.source != "rules")
         note = (
             f"Fallback adapter: **{fallback.name}**. Added latency on fallback turns: "

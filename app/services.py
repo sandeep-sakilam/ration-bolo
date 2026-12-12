@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 from sqlalchemy.orm import Session
 
-from app import demohours
+from app import demohours, llm
 from app.channels.exotel import ExotelMessenger
 from app.channels.messaging import Messenger, MockMessenger, TwilioMessenger
 from app.config import Settings
@@ -202,6 +202,15 @@ class Services:
         return {
             "demo_data": True,
             "demo_hours": demohours.status(),
+            "language_model_fallback": {
+                "enabled": llm.current() is not None,
+                "provider": getattr(llm.current(), "name", None),
+                "note": (
+                    "off (LLM_FALLBACK not set)"
+                    if llm.current() is None
+                    else f"on: {llm.current().name}"  # type: ignore[union-attr]
+                ),
+            },
             "server_speech_to_text": self.server_stt,
             "server_voice": self.tts.name != "mock",
             "services": services,
@@ -270,6 +279,14 @@ def build_services(settings: Settings) -> Services:
         mock=MockPublicPds(settings.public_pds_fixtures, demo=settings.demo_active),
     )
     register_public_pds(pds)
+    if settings.llm_fallback.lower() == "on":
+        llm.register(
+            llm.SarvamFallback(settings.sarvam_api_key, model=settings.llm_model)
+            if settings.sarvam_api_key
+            else llm.MockFallback()
+        )
+    else:
+        llm.register(None)
     return Services(settings, primary, backup, tts, messenger, DealerFedStateData())
 
 
