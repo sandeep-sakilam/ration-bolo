@@ -8,6 +8,7 @@ WhatsApp and the call simulator are thin wrappers around ``Dialogue.handle``.
 from __future__ import annotations
 
 import hashlib
+import re
 import secrets
 import time
 from collections.abc import Callable
@@ -38,6 +39,7 @@ from app.config import Settings
 from app.models import (
     Card,
     Complaint,
+    DecisionTrace,
     DialogueSession,
     Outbox,
     PhoneLink,
@@ -74,6 +76,8 @@ EXPLAIN_DATA = {
     ("book", 1): "Tomorrow's 20-minute windows and their bookings",
     ("book", 0): "No bookings at Level 0: the shop's usual crowd by hour (best time)",
 }  # fmt: skip
+_TRACE_DIGITS = re.compile(r"\d{3,}")  # transcripts: card tails and longer
+_REPLY_DIGITS = re.compile(r"\d{4,}")  # replies keep 3-digit tokens like B-036
 INFO_INTENTS = frozenset({"info_about", "info_nfsa", "info_card", "info_complain", "human"})
 
 MAX_OFFERS = 3  # the first offer plus up to two more
@@ -156,6 +160,8 @@ class _Out:
         self.expect = "speech"
         self.menu: list[dict[str, str]] | None = None
         self.understood: dict[str, Any] | None = None
+        self.keypad: str | None = None  # keys pressed this turn, for the decision trace
+        self.started = time.perf_counter()
 
     def say(self, key: str, **values: object) -> None:
         self.parts.append((key, values))
@@ -255,6 +261,7 @@ class Dialogue:
             session.silences = 0
             if event.kind == "digit":
                 self._log_caller(session, f"[keypad {event.text}]", event, understood=True)
+                out.keypad = event.text.strip()[:20]
                 self._digit(session, event.text.strip(), out)
             else:
                 u = understand(event.text, pack)
@@ -1445,6 +1452,7 @@ class Dialogue:
             expect = "digits"
         elif session.state in ("menu", "dealer_menu"):
             expect = "menu"
+        self._trace(session, out, text)
         if log and text:
             self.db.add(
                 Turn(
@@ -1469,6 +1477,29 @@ class Dialogue:
             engine=session.engine,
             understood=out.understood,
         )
+
+    def _trace(self, session: DialogueSession, out: _Out, text: str) -> None:
+        """Save one caller turn for the "How it decides" page (F53), digits masked."""
+        if out.understood is None and out.keypad is None:
+            return
+        info = dict(out.understood or {})
+        if out.keypad is not None:
+            info = {"transcript": f"[keypad {out.keypad}]", "intent": None, "engine": "keypad",
+                    "source": "keypad", "rule": "Keypad: the menu key or digits decide, "
+                    "the same flow as speech"}  # fmt: skip
+        # Callers say card tails ("0421"), replies read them back: mask both (F53).
+        info["transcript"] = _TRACE_DIGITS.sub(
+            "[number]", llm.mask(str(info.get("transcript", "")))
+        )
+        slots = dict(info.get("slots") or {})
+        if slots.get("numbers"):
+            slots["numbers"] = [n if n < 100 else "[number]" for n in slots["numbers"]]
+        info["slots"] = slots
+        info["reply"] = _REPLY_DIGITS.sub("[number]", llm.mask(text))
+        info["actions"] = [a.get("type") for a in out.actions if a.get("type")]
+        info["state"] = session.state
+        info["ms"] = round((time.perf_counter() - out.started) * 1000, 1)
+        self.db.add(DecisionTrace(session_id=session.id, data=info, created_at=now_utc()))
 
     def _goto(self, session: DialogueSession, state: str, out: _Out) -> None:
         session.state = state

@@ -337,3 +337,15 @@ class Volunteer(Base):
     starts_on: Mapped[date] = mapped_column(Date)
     ends_on: Mapped[date] = mapped_column(Date)
     on_duty: Mapped[bool] = mapped_column(default=False)
+
+
+class DecisionTrace(Base):
+    """One understood caller turn for the "How it decides" page (F53): what was heard,
+    the intent, the data read, the rule that decided, the reply and the timing. Digits
+    of four or more are masked before saving, so no card or phone number is kept."""
+
+    __tablename__ = "decision_traces"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("sessions.id"), index=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc)

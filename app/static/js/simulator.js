@@ -362,6 +362,8 @@
       dl.append(dt, dd);
     }
     d.appendChild(dl);
+    const more = document.createElement("a"); more.href = "/how-it-decides"; more.lang = "en";
+    more.textContent = "Every turn of this call: How it decides"; d.appendChild(more);
     said.appendChild(d);
   }
   function setThinking(on) {

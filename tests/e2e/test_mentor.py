@@ -47,6 +47,18 @@ def test_check39_first_visit_tasks_drawer_on_a_phone(browser: Browser, server: s
     # The guide can be reopened.
     page.click("#guide-open")
     expect(guide).to_be_visible()
+    # F53: the same call, turn by turn, on "How it decides" (same visitor, same phone screen).
+    page.goto("/how-it-decides")
+    trace = page.locator("#trace")
+    expect(trace).to_contain_text("Maa shop ki biyyam vachaya?")
+    expect(trace).to_contain_text("members × kilos per person")
+    expect(page.locator("#ladders .ladder")).to_have_count(5)
+    expect(page.locator("#numbers .kpi")).to_have_count(8)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 360
+    violations = (
+        Axe().run(page, options={"runOnly": {"type": "tag", "values": TAGS}}).response["violations"]
+    )
+    assert [v["id"] for v in violations] == []
     context.close()
 
 

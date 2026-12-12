@@ -233,7 +233,7 @@ def _page(title: str, body: str) -> str:
 <header class="top"><h1>Ration Bolo <span class="badge demo">Demo data</span></h1>
 <nav aria-label="Pages"><a href="/simulator">Call simulator</a>
 <a href="/dealer">Dealer dashboard</a><a href="/metrics">Impact metrics</a>
-<a href="/admin">Admin</a></nav></header>
+<a href="/how-it-decides">How it decides</a><a href="/admin">Admin</a></nav></header>
 <main>{body}</main>
 <footer class="foot">Public page · no names, phone numbers or card numbers · counts below 5 are
 shown as "fewer than 5" · demo data</footer><script src="/static/js/build.js"></script>

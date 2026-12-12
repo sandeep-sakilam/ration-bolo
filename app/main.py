@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app import __version__
+from app import __version__, howitdecides
 from app import admin as admin_module
 from app.buildinfo import build_info
 from app.channels import dealer as dealer_channel
@@ -169,6 +169,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(dealer_channel.router)
     app.include_router(admin_module.router)
     app.include_router(public_channel.router)
+    app.include_router(howitdecides.router)
 
     @app.get("/admin", include_in_schema=False)
     def admin_page() -> FileResponse:
