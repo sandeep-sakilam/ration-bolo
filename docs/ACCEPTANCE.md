@@ -35,6 +35,7 @@
 | 31 | At closed hours Ramu's stock answer and `/shop/112` say "this morning" / "yesterday evening", never "in the last 30 minutes"; open hours unchanged | `tests/test_closed_shop.py::test_check31_…` |
 | 32 | Every reply of checks 30–31 fits the length budget and has no "HH:MM" advice time | `tests/test_closed_shop.py` (`_check_budget`) |
 | 33 | `DEMO_HOURS=continuous` at 14:00 IST: Lakshmi's flow gives open-shop replies and machine down offers Shop 112 "go now"; `standard` unchanged | `tests/test_demo_hours.py::test_check33_…` |
+| 34 | `make offscript`: rules-only accuracy on the 572-utterance off-script corpus (targets and measured results in `docs/eval/OFFSCRIPT.md`) | `tests/test_offscript.py` |
 
 Run everything locally:
 

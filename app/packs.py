@@ -126,6 +126,33 @@ V3_PHRASES: dict[str, str] = {
         " opens {opens}, usually about {minutes} minutes' wait then; want to go there?"
     ),
     "nearby_closed_when": ("It opens {opens}, usually about {minutes} minutes' wait then."),
+    "stock_yes_short": "Yes, rice has come, {kg} kg for your family.",
+    "info_about": (
+        "I'm Ration Bolo, a phone helper for your ration shop. You can check rice, hear "
+        "the line, book a slot or report short rations, all by speaking."
+    ),
+    "info_nfsa": (
+        "Under the food security law each person gets {nfsa_kg} kg a month and an "
+        "Antyodaya family {aay_kg} kg; in this state each person gets {kg} kg. Ask 'has "
+        "rice come?' to hear your family's share."
+    ),
+    "info_card": (
+        "For a new card or to add a name, apply at the Civil Supplies office or a service "
+        "centre with your Aadhaar. If you have a card, ask me about rice or a slot here."
+    ),
+    "info_complain": (
+        "You can complain right here: say 'I got only 15 kilos'. If it isn't resolved in "
+        "a week, we take it to the officials."
+    ),
+    "human": "You can meet the dealer at the shop. To complain, just say 'I got less' here.",
+    "human_helpline": (
+        "You can meet the dealer at the shop, or call the state helpline {helpline}. To "
+        "complain, just say 'I got less' here."
+    ),
+    "cancel_confirm": "Cancel your slot {day} at {time}, token {token}?",
+    "cancelled": "Done, your slot is cancelled.",
+    "no_booking": "You have no slot booked right now.",
+    "cancel_kept": "Okay, your slot stays as it is.",
     "nearby_go_now": "You can go now; about {minutes} minutes' wait there.",
     "nearby_accepted": "Okay, Shop {code}.",
     "grievance_sent": ("We sent the complaint text by {via} to file with the officials."),

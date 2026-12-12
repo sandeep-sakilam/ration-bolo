@@ -1,6 +1,6 @@
 PY ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)
 
-.PHONY: install lint format-check format typecheck test check e2e test-pg run docker-up fresh-clone-check test-pg acceptance loc e2e-pg deck
+.PHONY: install lint format-check format typecheck test check e2e test-pg run docker-up fresh-clone-check test-pg acceptance loc e2e-pg deck offscript
 
 install:
 	$(PY) -m pip install -r requirements-dev.txt
@@ -52,3 +52,6 @@ e2e-pg:
 
 deck:
 	$(PY) scripts/build_deck.py
+
+offscript:  ## off-script understanding report (F49): docs/eval/OFFSCRIPT.md
+	$(PY) scripts/offscript.py

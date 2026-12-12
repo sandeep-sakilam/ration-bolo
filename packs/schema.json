@@ -357,6 +357,91 @@
           }
         }
       }
+    },
+    "question_words": {
+      "type": "object",
+      "description": "Question words per language (exact match): a question is never read as a report (F49)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "question_starts": {
+      "type": "object",
+      "description": "Words that make a question when they come first (F49)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "question_phrases": {
+      "type": "object",
+      "description": "Phrases that mark a question (F49)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "fillers": {
+      "type": "object",
+      "description": "Greetings and fillers skipped before an English question opener (F49)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "goods_words": {
+      "type": "object",
+      "description": "Goods words: a stock question needs one (F49)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "first_person": {
+      "type": "object",
+      "description": "Words that show the caller is speaking of themself, needed for a check-in (F49)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "time_words": {
+      "type": "object",
+      "description": "Words allowed around a bare day or time that still mean a booking (F49)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "nfsa": {
+      "type": "object",
+      "description": "NFSA entitlement used in the general answer (F49)",
+      "properties": {
+        "kg_per_person": {
+          "type": "number"
+        },
+        "antyodaya_kg_per_family": {
+          "type": "number"
+        },
+        "basis": {
+          "type": "string"
+        }
+      }
     }
   }
 }

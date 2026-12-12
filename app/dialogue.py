@@ -39,6 +39,7 @@ from app.models import (
     DialogueSession,
     Outbox,
     PhoneLink,
+    Reminder,
     Shop,
     Token,
     Turn,
@@ -47,6 +48,8 @@ from app.models import (
 )
 from app.packs import Pack, get_pack
 from app.understanding import REPORT_INTENTS, Understanding, dealer_intent, understand
+
+INFO_INTENTS = frozenset({"info_about", "info_nfsa", "info_card", "info_complain", "human"})
 
 MAX_OFFERS = 3  # the first offer plus up to two more
 CODE_TTL = timedelta(minutes=10)
@@ -460,6 +463,14 @@ class Dialogue:
         if u.intent in REPORT_INTENTS:
             self._report(session, u, out)
             return True
+        if u.intent in INFO_INTENTS:
+            self._info(session, u.intent, out)
+            return True
+        if u.intent == "cancel_booking":
+            self._cancel_booking(session, out)
+            return True
+        if len(u.intents) > 1 and self._combined(session, u, out):
+            return True
         if u.intent:
             self._intent(session, u.intent, u, out)
             return True
@@ -478,6 +489,108 @@ class Dialogue:
         return False
 
     _in_menu = _in_main
+
+    # --- general answers, cancelling, two in one (F49) ---------------------------------
+
+    def _info(self, session: DialogueSession, intent: str, out: _Out) -> None:
+        """Short fixed answers from the pack; each offers what the caller can do here."""
+        pack = get_pack(session.state_pack)
+        queue.log_event(self.db, session.channel, "intent", f"session:{session.id}", intent=intent)
+        if intent == "info_nfsa":
+            nfsa = pack.raw.get("nfsa", {})
+            out.say("info_nfsa", nfsa_kg=nfsa.get("kg_per_person", 5),
+                    aay_kg=nfsa.get("antyodaya_kg_per_family", 35),
+                    kg=pack.raw["kg_per_person"].get("rice", 5))  # fmt: skip
+        elif intent == "human":
+            helpline = (pack.raw.get("grievance") or {}).get("helpline_number")
+            if helpline:
+                out.say("human_helpline", helpline=helpline)
+            else:
+                out.say("human")
+            out.actions.append({"type": "human_requested"})
+        else:
+            out.say(intent)
+        self._goto(session, "main", out)
+        out.say("anything_else")
+
+    def _cancel_booking(self, session: DialogueSession, out: _Out) -> None:
+        """Read the caller's next booking back; it is cancelled only after a spoken yes."""
+        card = self._card(session)
+        token = self.db.scalars(
+            select(Token)
+            .where(
+                Token.card_id == card.id,
+                Token.kind == "booked",
+                Token.status == "booked",
+                Token.date >= ist_today(),
+            )  # fmt: skip
+            .order_by(Token.date, Token.token_no)
+        ).first()
+        if token is None:
+            out.say("no_booking")
+            self._goto(session, "main", out)
+            self._anything_else(session, out)
+            return
+        window = self.db.get(Window, token.window_id) if token.window_id else None
+        session.data = {**session.data, "cancel_token": token.id}
+        out.say(
+            "cancel_confirm",
+            day=self._day_label(token.date),
+            time=fmt_time(window.start_time) if window else "",
+            token=f"B-{token.token_no:03d}",
+        )
+        self._goto(session, "confirm_cancel", out)
+
+    def _in_confirm_cancel(self, session: DialogueSession, u: Understanding, out: _Out) -> bool:
+        token_id = session.data.get("cancel_token")
+        if u.yes and not u.no and token_id:
+            token = self.db.get(Token, int(token_id))
+            if token is not None and token.status == "booked":
+                token.status = "cancelled"
+                for reminder in self.db.scalars(
+                    select(Reminder).where(
+                        Reminder.token_id == token.id, Reminder.status == "pending"
+                    )
+                ):
+                    reminder.status = "cancelled"
+                queue.log_event(self.db, session.channel, "booking_cancelled", f"token:{token.id}")
+                out.actions.append(
+                    {"type": "booking_cancelled", "token": f"B-{token.token_no:03d}"}
+                )
+            out.say("cancelled")
+        elif u.no:
+            out.say("cancel_kept")
+        else:
+            return self._in_main(session, u, out)
+        session.data = {k: v for k, v in session.data.items() if k != "cancel_token"}
+        self._goto(session, "main", out)
+        self._anything_else(session, out)
+        return True
+
+    def _combined(self, session: DialogueSession, u: Understanding, out: _Out) -> bool:
+        """Two requests in one sentence, answered in the order said, within the length
+        budget: stock in one sentence, the queue in one, then a booking if asked."""
+        card = self._card(session)
+        shop = card.shop
+        if not levels.takes_bookings(self.db, shop):
+            return False
+        for intent in u.intents:
+            if intent == "stock":
+                kg = queue.entitlement_grams(card) // 1000
+                out.say("stock_yes_short" if shop.status_stock == "in_stock" else "stock_no", kg=kg)
+            elif intent == "queue":
+                info = queue.people_ahead_now(self.db, shop)
+                out.say("queue", ahead=info.ahead, minutes=info.minutes) if info.ahead else out.say(
+                    "queue_empty"
+                )
+            elif intent == "book":
+                out.actions.append({"type": "two_in_one", "intents": u.intents})
+                self._intent(session, "book", u, out)
+                return True
+        out.actions.append({"type": "two_in_one", "intents": u.intents})
+        self._goto(session, "main", out)
+        self._anything_else(session, out)
+        return True
 
     def _in_book_when(self, session: DialogueSession, u: Understanding, out: _Out) -> bool:
         if u.day or u.session:
@@ -1067,7 +1180,11 @@ class Dialogue:
             self._level0(session, "book", out, shop, asked=(day_word, session_word))
             return
         today = ist_today()
-        day = today if day_word == "today" else today + timedelta(days=1)
+        day = (
+            today
+            if day_word == "today"
+            else today + timedelta(days=2 if day_word == "day_after" else 1)
+        )
         if isinstance(day_word, str) and len(day_word) == 10:  # ISO date carried in offer
             day = date.fromisoformat(day_word)
         try:

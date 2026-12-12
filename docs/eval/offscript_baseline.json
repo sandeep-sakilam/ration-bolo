@@ -1,0 +1,1 @@
+{"accuracy": 0.499, "heldout_accuracy": 0.505, "wrong_actions": 44, "by_lang": {"en": 0.475, "hi": 0.496, "te": 0.455, "ur": 0.439, "hard": 0.631}}

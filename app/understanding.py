@@ -32,6 +32,42 @@ CUSTOMER_INTENTS = (
     "grievance_ref",
     "broadcast_optin",
     "broadcast_optout",
+    # version 4 (F49): general questions, a human, cancelling a booking
+    "cancel_booking",
+    "human",
+    "info_about",
+    "info_nfsa",
+    "info_card",
+    "info_complain",
+)
+# Intents that lead to an action (saved only after a read-back and a spoken yes). A wrong
+# guess here is a "wrong action" in the off-script report (F49).
+ACTION_INTENTS = frozenset(
+    {"book", "complaint", "cancel_booking", "report_stock_in", "report_stock_out",
+     "report_machine_down", "report_queue", "checkin", "dealer_stock_out", "dealer_stock_in",
+     "dealer_machine_down", "dealer_machine_up"}
+)  # fmt: skip
+# Question intents that can be answered together, in the order said (F49: two in one).
+COMBINABLE = ("stock", "queue")
+# Saying something at the shop ("rice has come", "12 people here"): never inferred from a
+# question ("has rice come?"), F49.
+STATEMENT_INTENTS = frozenset(
+    {"report_stock_in", "report_stock_out", "report_machine_down", "report_queue", "checkin"}
+)
+# When one of these matched, it beats the generic stock / queue / book / complaint words
+# ("cancel my booking" is not a booking; "where do I complain" is not a complaint), F49.
+SPECIFIC_INTENTS = frozenset(
+    {
+        "cancel_booking",
+        "human",
+        "info_about",
+        "info_nfsa",
+        "info_card",
+        "info_complain",
+        "broadcast_optin",
+        "broadcast_optout",
+    }
+    | STATEMENT_INTENTS
 )
 REPORT_INTENTS = {
     "report_stock_in": "stock_in",
@@ -40,6 +76,11 @@ REPORT_INTENTS = {
     "report_queue": "queue_size",
 }
 DEALER_INTENTS = ("dealer_stock_out", "dealer_stock_in", "dealer_machine_down", "dealer_machine_up")
+MERGED_MIN = 92.0  # whole-phrase similarity needed when one word is off
+NOUN_HEADS = frozenset(
+    {"shop", "dukaan", "dukan", "card", "kard", "office", "दुकान", "कार्ड", "షాప్", "కార్డు"}
+)
+NOUN_MODIFIERS = frozenset({"ration", "rashan", "rasan", "राशन", "రేషన్"})
 EXACT_MAX_LEN = 4  # words this short must match exactly ("kal" is not "kam")
 
 
@@ -58,6 +99,8 @@ class Understanding:
     session: str | None = None
     switch_to: str | None = None
     language: str | None = None
+    intents: list[str] = field(default_factory=list)  # primary first, then a combinable one
+    confidence: float = 0.0  # 0..1; low or tied means "unsure" (F50 fallback)
 
     @property
     def empty(self) -> bool:
@@ -118,7 +161,9 @@ def find_phrase(tokens: list[str], phrase: str, threshold: float) -> int:
         window = tokens[i : i + n]
         if all(_similar(t, w, threshold) for t, w in zip(window, words, strict=True)):
             return i
-        if n > 1 and _similar(" ".join(window), " ".join(words), threshold):
+        # Close as a whole phrase (one word slightly off): stricter, so "bata do" is not
+        # "hata do" and "office" is not "officer" (F49).
+        if n > 1 and _similar(" ".join(window), " ".join(words), max(threshold, MERGED_MIN)):
             return i
     return -1
 
@@ -142,12 +187,26 @@ def _pick(
     threshold: float,
     langs: Counter[str],
 ) -> str | None:
-    """Which group's words were said. Exact matches win over close ones, so
-    "kaalai" (morning) is never read as "maalai" (evening)."""
+    """Which group's words were said. Exact matches win over close ones, so "kaalai"
+    (morning) is never read as "maalai" (evening). When several were said, the last one
+    wins ("tomorrow morning, no, evening" → evening), and a longer phrase ending at the
+    same word beats a shorter one ("day after tomorrow" → day after), F49."""
     for t in (100.0, threshold):
-        found = [name for name, lists in groups.items() if _match_lists(tokens, lists, t, langs)]
-        if found:
-            return found[-1]
+        best: tuple[int, int, int] | None = None  # (end, length, group order)
+        name_at: dict[tuple[int, int, int], str] = {}
+        for order, (name, lists) in enumerate(groups.items()):
+            for lang, words in lists.items():
+                for word in words:
+                    n = len(normalise(word))
+                    for i in range(len(tokens) - n + 1):
+                        if find_phrase(tokens[i : i + n], word, t) == 0:
+                            key = (i + n, n, order)
+                            langs[lang] += 1
+                            name_at[key] = name
+                            if best is None or key > best:
+                                best = key
+        if best is not None:
+            return name_at[best]
     return None
 
 
@@ -203,6 +262,107 @@ def _fuzzy_number(token: str, table: dict[tuple[str, ...], int]) -> int | None:
     return None
 
 
+def is_question(tokens: list[str], pack: Pack) -> bool:
+    """A question word anywhere (exact match: "vachinda?" is not "vachindi"), a question
+    phrase ("ya nahi", "or not"), or an English question opener as the first word after
+    greetings and fillers ("hello, has the rice arrived")."""
+    raw = pack.raw
+    words = {w for ws in raw.get("question_words", {}).values() for w in ws}
+    if any(t in words for t in tokens):
+        return True
+    if any(t.endswith("ా") and len(t) > 2 for t in tokens):
+        return True  # Telugu question vowel: వచ్చాయా, ఉందా, పడుతుందా
+    for ws in raw.get("question_phrases", {}).values():
+        if any(find_phrase(tokens, w, 100.0) >= 0 for w in ws):
+            return True
+    fillers = {w for ws in raw.get("fillers", {}).values() for w in ws}
+    starts = {w for ws in raw.get("question_starts", {}).values() for w in ws}
+    rest = [t for t in tokens]
+    while rest and rest[0] in fillers:
+        rest.pop(0)
+    return bool(rest) and rest[0] in starts
+
+
+def _any_word(tokens: list[str], pack: Pack, key: str, threshold: float) -> bool:
+    """True when a word from the pack list is said, or when the pack has no such list
+    (older packs keep their behaviour)."""
+    if key not in pack.raw:
+        return True
+    return any(
+        find_phrase(tokens, w, threshold) >= 0 for ws in pack.raw.get(key, {}).values() for w in ws
+    )
+
+
+def _mostly_time(tokens: list[str], numbers: list[tuple[int, int, int, str]], pack: Pack) -> bool:
+    """A bare day or time ("repu evening", "tomorrow morning eight o'clock") with at most one
+    other word: only then does it mean "book" (F49)."""
+    known = {
+        w for key in ("time_words", "fillers") for ws in pack.raw.get(key, {}).values() for w in ws
+    }
+    for key in ("day_words", "session_words"):
+        for group in pack.raw[key].values():
+            for ws in group.values():
+                known.update(w for phrase in ws for w in normalise(phrase))
+    covered = {i for start, end, _, _ in numbers for i in range(start, end)}
+    other = [t for i, t in enumerate(tokens) if i not in covered and t not in known]
+    return len(other) <= 1
+
+
+def _noun_phrases(tokens: list[str]) -> list[str]:
+    """ "ration shop" / "ration card" are places and documents, not a stock question."""
+    keep = []
+    for i, t in enumerate(tokens):
+        head = tokens[i + 1] if i + 1 < len(tokens) else ""
+        if not (t in NOUN_MODIFIERS and head in NOUN_HEADS):
+            keep.append(t)
+    return keep
+
+
+def _first_position(tokens: list[str], lists: dict[str, list[str]], threshold: float) -> int:
+    found = [find_phrase(tokens, w, threshold) for words in lists.values() for w in words]
+    hits = [i for i in found if i >= 0]
+    return min(hits) if hits else len(tokens)
+
+
+GROUPS = (
+    ("stock", "queue", "book"),
+    ("report_stock_in", "report_stock_out", "report_machine_down", "report_queue"),
+)
+
+
+def _ordered_intents(
+    tokens: list[str], u: Understanding, pack: Pack, threshold: float
+) -> list[str]:
+    """The primary intent plus others of the same kind said in the same sentence, in the
+    order said: "has rice come and how many people are there" (stock, queue), "how much
+    rush, and book me for evening" (queue, book), "rice came, 30 people here" (two
+    reports). A booking always comes last (F49)."""
+    primary = u.intent
+    if primary is None:
+        return []
+    group = next((g for g in GROUPS if primary in g), None)
+    if group is None:
+        return [primary]
+    lists = pack.raw["intents"]
+    at = {i: _first_position(tokens, lists.get(i, {}), threshold) for i in group if i in u.scores}
+    # Each request must be said in its own words: one word matching two intents is one request.
+    intents = [i for i in at if i == primary or at[i] != at[primary]]
+    intents.sort(key=lambda i: (i == "book", at[i]))
+    return intents
+
+
+def _confidence(u: Understanding) -> float:
+    """How sure the rules are: a clear winner with two or more matched words is 0.9, one
+    matched word 0.7, a tie with another non-combinable intent 0.45."""
+    if not u.intent:
+        return 0.0
+    top = u.scores[u.intent]
+    rivals = [v for k, v in u.scores.items() if k != u.intent and k not in u.intents]
+    if rivals and max(rivals) >= top:
+        return 0.45
+    return 0.9 if top >= 2 else 0.7
+
+
 def understand(text: str, pack: Pack) -> Understanding:
     tokens = normalise(text)
     result = Understanding(text=text, tokens=tokens)
@@ -221,20 +381,37 @@ def understand(text: str, pack: Pack) -> Understanding:
             result.kilos = value
             break
 
+    scoring_tokens = _noun_phrases(tokens)
     for intent in CUSTOMER_INTENTS:
-        score = _match_lists(tokens, pack.raw["intents"].get(intent, {}), t, langs)
+        score = _match_lists(scoring_tokens, pack.raw["intents"].get(intent, {}), t, langs)
         if intent == "complaint" and result.kilos is not None:
             score += 2  # "any number of kilos" means a complaint
         if score:
             result.scores[intent] = score
     if "report_queue" in result.scores and not result.numbers:
         del result.scores["report_queue"]  # "ikkada" alone is not a queue report
+    if is_question(tokens, pack):
+        for intent in STATEMENT_INTENTS & result.scores.keys():
+            del result.scores[intent]  # "has rice come?" is a question, not a report
+    if "stock" in result.scores and not _any_word(scoring_tokens, pack, "goods_words", t):
+        del result.scores["stock"]  # "pension eppudu vastundi": comes, but not rice (F49)
+    if "checkin" in result.scores and not _any_word(tokens, pack, "first_person", 100.0):
+        del result.scores["checkin"]  # "crowd at the shop" is not "I am at the shop"
+    if "complaint" in result.scores and "report_stock_in" in result.scores:
+        del result.scores["report_stock_in"]  # "rice came but he gave only 15": a complaint
+    if "checkin" in result.scores and STATEMENT_INTENTS - {"checkin"} & result.scores.keys():
+        del result.scores["checkin"]  # a report from the shop already says "I'm here"
+    specific = SPECIFIC_INTENTS & result.scores.keys()
+    if specific and not (result.kilos is not None and "complaint" in result.scores):
+        result.scores = {k: v for k, v in result.scores.items() if k in specific}
     if result.scores:
         priority = pack.raw["intent_priority"]
         result.intent = max(
             result.scores,
             key=lambda k: (result.scores[k], -priority.index(k) if k in priority else -99),
         )
+        result.intents = _ordered_intents(tokens, result, pack, t)
+        result.confidence = _confidence(result)
 
     result.yes = _match_lists(tokens, pack.raw["yes"], t, langs) > 0
     result.no = _match_lists(tokens, pack.raw["no"], t, langs) > 0
@@ -244,6 +421,20 @@ def understand(text: str, pack: Pack) -> Understanding:
         if any(find_phrase(tokens, p, t) >= 0 for p in phrases):
             result.switch_to = target
             break
+    if result.intent == "book" and result.no and not (result.day or result.session):
+        # "booking vaddu", "I don't want the slot": not a booking (F49). A correction such as
+        # "tomorrow, no, evening" carries a new time and stays a booking.
+        result.intent, result.intents, result.confidence = "cancel_booking", ["cancel_booking"], 0.7
+    if (
+        not result.intent
+        and (result.day or result.session)
+        and not is_question(tokens, pack)
+        and _mostly_time(tokens, numbers, pack)
+    ):
+        # "repu evening", "tomorrow morning eight o'clock": a time with nothing else is a
+        # booking request; it is still read back and saved only after a yes (F49).
+        result.intent, result.intents, result.scores["book"] = "book", ["book"], 1
+        result.confidence = 0.6
     result.language = script_language(text) or (langs.most_common(1)[0][0] if langs else None)
     return result
 
