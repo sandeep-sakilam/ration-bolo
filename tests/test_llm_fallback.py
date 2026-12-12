@@ -98,12 +98,13 @@ def test_rules_turns_are_labelled_rules(db: Session) -> None:
     call = Call(db, LAKSHMI)
     call.say("Avunu")
     r = call.say("Maa shop ki biyyam vachaya?")
-    assert r.understood == {
-        "transcript": "Maa shop ki biyyam vachaya?", "intent": "stock", "intents": ["stock"],
-        "yes": False, "no": False,
-        "slots": {"day": None, "session": None, "kilos": None, "numbers": []},
-        "confidence": 0.9, "source": "rules", "fallback_ms": None,
+    assert r.understood is not None
+    assert {k: r.understood[k] for k in ("transcript", "intent", "confidence", "source")} == {
+        "transcript": "Maa shop ki biyyam vachaya?", "intent": "stock", "confidence": 0.9,
+        "source": "rules",
     }  # fmt: skip
+    assert r.understood["data"] == ["Dealer's stock status (dealer takes part: Level 1 or 2)"]
+    assert r.understood["rule"].startswith("Your family's share = members")
 
 
 def test_sarvam_adapter_request_shape() -> None:

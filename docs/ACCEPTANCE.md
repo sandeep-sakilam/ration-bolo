@@ -40,6 +40,7 @@
 | 36 | A provider failing 3 times opens its circuit breaker: the next provider is used in the same turn, one short notice, `/api/status` shows "degraded", recovery after 2 minutes | `tests/test_reliability.py::test_check36_…` |
 | 37 | Two browser sessions (visitor cookies) do not see each other's tokens or machine status; requests without the cookie and "Shared demo" use the shared demo | `tests/test_reliability.py::test_check37_…` |
 | 38 | `make loadtest`: 30 concurrent conversations for 3 minutes, zero errors, p95 under 800 ms (provider time excluded) | `docs/eval/LOADTEST.md` |
+| 39 | On a 360 px screen a first-time visitor sees the guide, completes try-it tasks by typing or voice, the drawer shows engine, intent, confidence and the deciding rule; axe passes on the simulator with the guide and drawer open | `tests/e2e/test_mentor.py::test_check39_…`, `tests/e2e/test_accessibility.py` |
 
 Run everything locally:
 

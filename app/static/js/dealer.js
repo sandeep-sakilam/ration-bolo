@@ -164,7 +164,12 @@
     r.onerror = (e) => flash(`Speech recognition: ${e.error}`);
     r.start();
   }
-  async function sendVoice(text) { const r = await act("/voice", { text }); if (r) flash(`Heard “${r.heard}”: ${r.message}`); }
+  async function sendVoice(text) {
+    const r = await act("/voice", { text });
+    if (!r) return;
+    flash(`Heard “${r.heard}”: ${r.message}`);
+    try { localStorage.setItem("rb_dealer_voice", "1"); } catch (e) { /* ticks the simulator's try-it task */ }
+  }
 
   $("shop-select").addEventListener("change", (e) => {
     shop = e.target.value;

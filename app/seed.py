@@ -58,6 +58,8 @@ DEMO_CALLERS = {
     "family": {"phone": "+919000009903", "label": "Family phone (2 cards)"},
     "meena": {"phone": "+919000006603", "label": "Meena (Tamil, draft Tamil Nadu pack)"},
     "ramu": {"phone": "+919000008804", "label": "Ramu (Telugu, Shop 112 · Level 0)"},
+    "ravi": {"phone": "+919000005505", "label": "Ravi (English, card 0644)"},
+    "imran": {"phone": "+919000003306", "label": "Imran (Hindi, Shop 112 · Level 0)"},
     "dealer108": {"phone": "+919000001080", "label": "Dealer of Shop 108 (dealer phone line)"},
     "unknown": {"phone": "+919000000000", "label": "Unknown number"},
 }
@@ -213,6 +215,7 @@ def seed_demo(db: Session, now: datetime | None = None) -> None:
     _seed_history(db, shop, others, today, rng)
     _seed_tamil_nadu(db)
     _seed_v3_shops(db, shop)
+    _demo_caller(db, shop, "TS-108-0644", 3, "en", "Ravi (demo)", "ravi")
     _seed_hourly_history(db, rng)
     db.add(Event(at=now, actor="system", action="demo_seeded", object=f"shop:{shop.code}"))
     db.commit()
@@ -462,6 +465,8 @@ def _seed_v3_shops(db: Session, shop108: Shop) -> None:
                 PhoneLink(phone_e164=DEMO_CALLERS["ramu"]["phone"], card_id=ramu.id, source="seed")
             )
         if code == "112":
+            _demo_caller(db, shop, "TS-112-0311", 4, "hi", "Imran (demo)", "imran")
+        if code == "112":
             _seed_112_reports(db, shop)
         if code == "109":
             _seed_109_complaints(db, shop)
@@ -616,6 +621,18 @@ def _seed_hourly_history(db: Session, rng: random.Random) -> None:
                         created_at=ist_to_utc(day, time(hour, 20)),
                     )
                 )
+
+
+def _demo_caller(
+    db: Session, shop: Shop, no: str, members: int, lang: str, name: str, key: str
+) -> None:
+    """Version 4 (F52): an English caller at Shop 108 and a Hindi caller at Shop 112."""
+    c = Card(card_no=no, shop_id=shop.id, members=members, language=lang, state_pack="telangana")
+    db.add(c)
+    db.flush()
+    db.add(CardHolder(card_id=c.id, display_name=name))
+    db.add(DemoCard(card_id=c.id, language=lang))
+    db.add(PhoneLink(phone_e164=DEMO_CALLERS[key]["phone"], card_id=c.id, source="seed"))
 
 
 def reset_demo(db: Session, now: datetime | None = None) -> None:

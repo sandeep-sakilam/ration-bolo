@@ -51,6 +51,29 @@ from app.models import (
 from app.packs import Pack, get_pack
 from app.understanding import REPORT_INTENTS, Understanding, dealer_intent, understand
 
+EXPLAIN_RULES = {
+    "stock": "Your family's share = members × kilos per person from the state pack",
+    "queue": "Wait = people ahead × 2 minutes (the shop serves 30 families an hour)",
+    "book": (
+        "Half of each 20-minute window is kept for walk-ins; one booking per card a month; "
+        "booked only after a spoken yes"
+    ),
+    "cancel_booking": "The slot is read back; cancelled only after a spoken yes",
+    "complaint": "Kilos read back; saved after a yes; sent to officials if not resolved in 7 days",
+    "report": "Believed when 2 phones agree within 45 minutes; old reports fade after 3 hours",
+    "checkin": "Check-ins count people at the shop for the next caller's wait",
+    "info": "A fixed answer from the state pack, then what you can do here",
+    "human": "A fixed answer from the state pack: the dealer, and the helpline if the pack has one",
+    "end": "Polite goodbye with a text summary",
+}
+EXPLAIN_DATA = {
+    ("stock", 1): "Dealer's stock status (dealer takes part: Level 1 or 2)",
+    ("stock", 0): "Cardholder reports and public sales data (no partner: Level 0)",
+    ("queue", 1): "Today's tokens in the live queue",
+    ("queue", 0): "Cardholder reports, check-ins and the shop's usual crowd by hour",
+    ("book", 1): "Tomorrow's 20-minute windows and their bookings",
+    ("book", 0): "No bookings at Level 0: the shop's usual crowd by hour (best time)",
+}  # fmt: skip
 INFO_INTENTS = frozenset({"info_about", "info_nfsa", "info_card", "info_complain", "human"})
 
 MAX_OFFERS = 3  # the first offer plus up to two more
@@ -258,6 +281,7 @@ class Dialogue:
                     "confidence": round(u.confidence, 2) if u.intent else None,
                     "source": source,
                     "fallback_ms": fallback_ms,
+                    "engine": event.engine or "text",
                 }  # fmt: skip
                 self._log_caller(session, event.text, event, understood=u.understood)
                 if u.switch_to:
@@ -269,6 +293,38 @@ class Dialogue:
         if session.state == "ended":
             return self._end(session, out)
         return self._finish(session, out)
+
+    def _explain(self, session: DialogueSession, out: _Out) -> None:
+        """The data read and the rule that decided, for the "What I understood" drawer and
+        the "How it decides" trace (F52, F53). Plain words, no jargon."""
+        if out.understood is None:
+            return
+        intent = out.understood.get("intent")
+        kinds = {a.get("type") for a in out.actions}
+        level = None
+        if session.card_id:
+            level = levels.effective_level(self.db, self._card(session).shop)
+        data: list[str] = []
+        if "nearby_offer" in kinds or "nearby_accepted" in kinds:
+            data.append("Nearby shops: distance, open hours, stock reports, expected wait")
+            rule = ("One Nation One Ration Card: shops open now first, then confirmed rice, "
+                    "shorter wait, nearer")  # fmt: skip
+        elif intent is None and not (out.understood.get("yes") or out.understood.get("no")):
+            rule = "Not sure: ask again with two short examples; never act on a guess"
+        elif intent is None:
+            rule = "Your yes or no to the read-back; nothing is saved without a yes"
+        else:
+            rule = EXPLAIN_RULES.get(intent, EXPLAIN_RULES.get(intent.split("_")[0], ""))
+        if intent in ("stock", "queue", "book") and level is not None:
+            data.append(EXPLAIN_DATA.get((intent, min(level, 1)), ""))
+        elif intent in ("complaint", "book", "cancel_booking"):
+            data.append("Your card's entitlement and today's or tomorrow's bookings")
+        elif intent and intent.startswith("report"):
+            data.append("Cardholder reports in the last 3 hours")
+        elif intent and (intent.startswith("info") or intent == "human"):
+            data.append("Fixed answers in the state pack")
+        out.understood = {**out.understood, "data": [d for d in data if d], "rule": rule,
+                          "level": level}  # fmt: skip
 
     # --- event handlers ---------------------------------------------------
 
@@ -1376,6 +1432,7 @@ class Dialogue:
     def _finish(
         self, session: DialogueSession, out: _Out, ended: bool = False, log: bool = True
     ) -> Reply:
+        self._explain(session, out)
         text = out.render(session.language)
         if out.menu is None and session.state == "menu":
             out.menu = [{"key": k, "intent": v} for k, v in MENU.items()]

@@ -341,3 +341,38 @@ tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
 /* Footer */
 footer.foot { text-align: center; padding: 28px 16px 32px; font-size: .8rem; color: var(--muted); }
 .page-head label { display: flex; align-items: center; gap: 8px; }
+
+/* Mentor-ready simulator (F52) */
+.guide { border-color: var(--brand); background: color-mix(in srgb, var(--brand-soft) 45%, var(--surface)); margin-bottom: 16px; }
+.guide h2 { font-size: 1.15rem; }
+.guide p { margin: 0 0 10px; max-width: 72ch; }
+.tasks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.task { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.task .tick { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong);
+  display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: var(--brand-ink); margin-top: 1px; }
+.task.done { border-color: var(--brand); background: var(--brand-soft); }
+.task.done .tick { background: var(--brand); border-color: var(--brand); }
+.task strong { display: block; font-size: .92rem; }
+.task .say { margin: 6px 0 2px; min-height: 32px; padding: 3px 10px; font-size: .84rem; font-weight: 600;
+  border-radius: 999px; background: var(--surface); border-color: var(--brand); color: var(--brand-soft-ink); text-align: left; }
+.task .tip { display: block; font-size: .84rem; color: var(--ink-2); margin: 4px 0 2px; }
+.task .means { display: block; }
+details.why { margin-top: 8px; font-size: .82rem; }
+details.why summary { cursor: pointer; color: var(--brand-soft-ink); font-weight: 650; width: fit-content; }
+details.why dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 8px 0 2px;
+  padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+details.why dt { color: var(--muted); font-weight: 600; }
+details.why dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.phone.thinking .mic { opacity: .7; }
+.phone.thinking .mic-hint::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+.mic { touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (max-width: 480px) {
+  .mic { width: 96px; height: 96px; font-size: 2.3rem; }
+  .phone .callbar, .log, .controls { padding-left: 14px; padding-right: 14px; }
+  .bubble { max-width: 92%; }
+  details.why dl { grid-template-columns: minmax(0, 1fr); }
+  header.top nav a { padding: 6px 9px; font-size: .86rem; }
+}
+@media (prefers-reduced-motion: reduce) { .phone.thinking .mic-hint::after { animation: none; } }
