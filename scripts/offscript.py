@@ -273,6 +273,17 @@ def main() -> int:
                 f"| {time.strftime('%Y-%m-%d %H:%M')} | F50 corpus evaluation | {fallback.name} | {fallback.requests} |\n"
             )
         lat = sorted(r.latency_ms for r in fb_results if r.source != "rules")
+        fs = summary(fb_results)
+        (ROOT / "docs" / "eval" / "offscript_fallback.json").write_text(
+            json.dumps({"adapter": fallback.name, "requests": fallback.requests,
+                        "accuracy": round(fs["accuracy"], 4),
+                        "heldout_accuracy": round(fs["heldout_accuracy"], 4),
+                        "wrong_actions": fs["wrong_actions"],
+                        "fallback_share": round(fs["fallback_share"], 4),
+                        "median_ms": round(lat[len(lat) // 2]) if lat else 0,
+                        "p95_ms": round(lat[int(len(lat) * 0.95)]) if lat else 0}) + "\n",
+            "utf-8",
+        )  # fmt: skip
         note = (
             f"Fallback adapter: **{fallback.name}**. Added latency on fallback turns: "
             f"median {lat[len(lat) // 2] if lat else 0:.0f} ms, p95 {lat[int(len(lat) * 0.95)] if lat else 0:.0f} ms."

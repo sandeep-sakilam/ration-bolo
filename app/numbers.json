@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-12-12 19:03 UTC",
+  "unit_tests": {
+    "passed": 363,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser_tests": {
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_checks": 39,
+  "offscript": {
+    "utterances": 572,
+    "in_scope": 491,
+    "accuracy": 0.9185,
+    "heldout_accuracy": 0.7921,
+    "heldout": 101,
+    "wrong_actions": 3,
+    "out_of_scope": 81,
+    "out_of_scope_safe": 77,
+    "by_language": {
+      "en": 0.9583,
+      "hard": 0.869,
+      "hi": 0.8943,
+      "te": 0.9268,
+      "ur": 0.9512
+    },
+    "with_fallback": null
+  },
+  "loadtest": {
+    "requests": 11218,
+    "errors": 0,
+    "p50_ms": 414,
+    "p95_ms": 873,
+    "max_ms": 1581,
+    "target_met": false
+  },
+  "paid_requests": 0
+}

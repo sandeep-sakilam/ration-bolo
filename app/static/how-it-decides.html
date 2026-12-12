@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ration Bolo · How it decides</title>
+<link rel="stylesheet" href="/static/css/app.css">
+<script src="/static/js/visitor.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1>Ration Bolo <span class="badge demo">Demo data</span></h1>
+  <nav aria-label="Pages">
+    <a href="/simulator">Call simulator</a>
+    <a href="/dealer">Dealer dashboard</a>
+    <a href="/metrics">Impact metrics</a>
+    <a href="/how-it-decides" aria-current="page">How it decides</a>
+    <a href="/admin">Admin</a>
+  </nav>
+</header>
+<main>
+  <h2>How it decides</h2>
+  <p class="lead">Code decides every wait, slot, entitlement and token. Words are mapped to one task by rules from the state pack; nothing is booked, cancelled or reported without a spoken yes. Below: your last call, turn by turn, and everything it relied on.</p>
+
+  <section class="card" aria-labelledby="trace-h">
+    <div class="page-head">
+      <h2 id="trace-h">Your last call</h2>
+      <button type="button" id="refresh">Refresh</button>
+    </div>
+    <p class="small" id="trace-meta" aria-live="polite">Loading…</p>
+    <ol class="trace" id="trace"></ol>
+  </section>
+
+  <h2 class="section-title" id="ladder-h">Fallback ladder · live status</h2>
+  <p class="lead">When a step fails or has no key, the next one takes over in the same turn. Status comes from <a href="/api/status">/api/status</a>.</p>
+  <section class="ladders" id="ladders" aria-labelledby="ladder-h"></section>
+
+  <div class="grid two">
+    <section class="card" aria-labelledby="rules-h">
+      <h2 id="rules-h">Rules in plain words</h2>
+      <dl class="rules" id="rules"></dl>
+    </section>
+    <section class="card" aria-labelledby="sources-h">
+      <h2 id="sources-h">Data sources and freshness</h2>
+      <div class="table-wrap"><table>
+        <caption class="sr-only">Data sources, which shop levels use them, and when each was last updated</caption>
+        <thead><tr><th scope="col">Source</th><th scope="col">Used at</th><th scope="col">Last update</th></tr></thead>
+        <tbody id="sources"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <h2 class="section-title">Numbers from this build</h2>
+  <p class="lead" id="numbers-note">Computed by <code>make numbers</code> (tests run, corpus scored, load-test log read), never typed by hand.</p>
+  <div class="kpis" id="numbers"></div>
+</main>
+<footer class="foot">No names, phone numbers or card numbers: digits of four or more are masked before a turn is saved. Each visitor sees only their own demo calls.</footer>
+<script src="/static/js/how-it-decides.js"></script>
+<script src="/static/js/build.js"></script>
+</body>
+</html>
