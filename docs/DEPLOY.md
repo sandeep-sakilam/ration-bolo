@@ -153,6 +153,9 @@ open-shop flow. The status banner and `/api/status` (`demo_hours`) show the hour
 `DEMO_EVENING_CLOSE` still moves the closing time in both modes. Redeploy (or Reset demo) after
 changing it so the demo shops are seeded with the new hours.
 
+The full finale checklist, the mentor demo script and the live-link runbook are in
+[`docs/FINALE.md`](FINALE.md).
+
 ## 10. Live reliability (F51)
 
 - **Per-visitor demo sessions.** In demo mode each browser gets its own demo database (a copy

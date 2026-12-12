@@ -12,7 +12,7 @@ National Food Security Act. Families arrive early, wait for hours and are often 
 | --- | --- |
 | **Live demo** | https://ration-bolo-production.up.railway.app |
 | **Demo video** | https://youtu.be/NtjL8DGQeFY |
-| **Pitch deck** | [docs/Ration-Bolo-Deck.pdf](docs/Ration-Bolo-Deck.pdf) (jury deck, built by `make deck` from computed numbers) · [3-minute pitch](docs/PITCH.md) · [jury Q&A prep](docs/QA_PREP.md) |
+| **Pitch deck** | [docs/Ration-Bolo-Deck.pdf](docs/Ration-Bolo-Deck.pdf) (jury deck, built by `make deck` from computed numbers) · [3-minute pitch](docs/PITCH.md) · [jury Q&A prep](docs/QA_PREP.md) · [finale playbook](docs/FINALE.md) |
 
 Built for the Scaler × Wispr Flow "Build for Bharat" hackathon, Round 2 (theme: public
 infrastructure and civic services). Everything you see is fictional **demo data**.

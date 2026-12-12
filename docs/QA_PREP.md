@@ -72,7 +72,7 @@ Not yet at scale with our current setup, and we say so. The pilot number is a Tw
 Languages, keywords, number words, reply phrases, entitlements, grievance contacts and the public PDS data format all live in one state pack file, and adding a state needs no code change. A draft Tamil Nadu pack already loads. The real work per state is the people part: native speakers to check the phrases, confirming the state's public data format and helpline, and a department or NGO partner.
 
 **20. What does the system do under real load, and what did you learn from the live link?**
-`make loadtest` runs 30 concurrent conversations for 3 minutes: p95 is 873 ms (excluding provider time) with 0 errors; the 800 ms target is not met yet, measured with the load generator on the same small machine as the server. Each visitor gets their own demo session, so testers do not break each other's flow. A watchdog script checks the live link every minute while it runs, and database connections are checked before use, so a dropped connection is replaced without a restart. 375 tests and 41 acceptance checks run on every change. **[Built]**
+`make loadtest` runs 30 concurrent conversations for 3 minutes: p95 is 873 ms (excluding provider time) with 0 errors; the 800 ms target is not met yet, measured with the load generator on the same small machine as the server. Each visitor gets their own demo session, so testers do not break each other's flow. A watchdog script checks the live link every minute while it runs, and database connections are checked before use, so a dropped connection is replaced without a restart. 377 tests and 41 acceptance checks run on every change. **[Built]**
 
 ---
 
