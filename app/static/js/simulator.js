@@ -262,10 +262,16 @@
         ? `Speech-to-text: ${stt ? stt.provider : "server"} · reply voice: ${voice ? voice.provider : "browser"}`
           + (missing ? ` · ${missing} keys not set` : "")
         : "Keyless mode: no speech keys set, using your browser's speech recognition and voice (key not set)";
+      const hours = s.demo_hours;
+      if (hours && hours.mode === "continuous") $("status-summary").textContent += ` · demo shops open ${hours.label}`;
       const list = $("status-list"); list.innerHTML = "";
       for (const svc of s.services) {
         const li = document.createElement("li");
         li.textContent = `${svc.provider}: ${svc.note}`; list.appendChild(li);
+      }
+      if (hours) {
+        const li = document.createElement("li");
+        li.textContent = `Demo shop hours (${hours.mode}): ${hours.label}`; list.appendChild(li);
       }
       for (const [name, ch] of Object.entries(s.channels)) {
         const li = document.createElement("li"); li.textContent = `Channel ${name}: ${ch.ready ? "ready" : ch.note}`; list.appendChild(li);

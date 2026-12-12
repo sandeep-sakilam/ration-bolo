@@ -1,6 +1,6 @@
 # Progress
 
-Current: F48 next (`feat/f48-demo-hours`)
+Current: F49 next (`feat/f49-offscript`)
 
 ## Functionality backlog
 
@@ -77,7 +77,7 @@ After submission (30 Nov 2026), merged outside the backlog: gloss contrast fix, 
 Version 4 "Round 3 finale" (F47–F57, merge by 13 Dec 2026, 07:00 IST, in order; `main` deployable after each):
 
 - [x] F47 Version 4 spec: SPEC.md, PROGRESS.md, CLAUDE.md working rules — `docs/spec-v4`
-- [ ] F48 Finale demo hours: `DEMO_HOURS=continuous` keeps demo shops open 07:00–23:00, shown on the status page — `feat/f48-demo-hours`
+- [x] F48 Finale demo hours: `DEMO_HOURS=continuous` keeps demo shops open 07:00–23:00, shown on the status page — `feat/f48-demo-hours`
 - [ ] F49 Off-script understanding: 500+ utterance corpus, accuracy report, fixes until targets pass, safe handling of the rest — `feat/f49-offscript`
 - [ ] F50 Language-model understanding fallback (closed list, code decides and confirms) — `feat/f50-llm-fallback`
 - [ ] F51 Live reliability: timeouts, retries, circuit breakers, per-visitor demo sessions, load test, watchdog — `feat/f51-reliability`

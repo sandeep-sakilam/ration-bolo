@@ -144,3 +144,11 @@ All optional; with none set everything still works with demo data and mocks.
 
 Register a dealer's phone for the dealer line from the admin page API:
 `POST /api/admin/shops/<code>/dealer-phone` with `{"phone": "+91…"}` (stored only as a hash).
+
+## 9. Finale settings (Round 3, version 4)
+
+On the Railway service, set **`DEMO_HOURS=continuous`** before the finale: the demo shops then
+stay open 07:00–23:00 IST with no midday break, so mentors testing at any time hear the normal
+open-shop flow. The status banner and `/api/status` (`demo_hours`) show the hours in use.
+`DEMO_EVENING_CLOSE` still moves the closing time in both modes. Redeploy (or Reset demo) after
+changing it so the demo shops are seeded with the new hours.
