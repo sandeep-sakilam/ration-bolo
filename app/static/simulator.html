@@ -23,6 +23,12 @@
     <summary id="status-summary">Checking speech engines…</summary>
     <ul id="status-list"></ul>
   </details>
+  <section class="card guide" id="guide" aria-labelledby="guide-h" hidden>
+    <h2 id="guide-h">Try it the way a cardholder would</h2>
+    <p>You are an elderly cardholder at a busy ration shop. Press <strong>Start call</strong>, tap the mic and ask in your own words, in <strong>English, Hindi or Telugu</strong>: has rice come, how long is the line, book a time, or “I got less rice”.</p>
+    <p class="small">Under every reply, “What I understood” shows the words heard, the decision and the rule behind it. The tasks on the left tick as you try them.</p>
+    <button type="button" class="primary" id="guide-close">Start trying</button>
+  </section>
   <div class="grid">
     <section class="card" aria-labelledby="setup-h">
       <h2 id="setup-h">Call simulator</h2>
@@ -42,6 +48,12 @@
       </div>
       <label class="check mt-2"><input type="checkbox" id="speak" checked> Speak replies aloud</label>
       <p class="small">All callers, cards and phone numbers are fictional demo data. Names are never spoken.</p>
+      <div class="row between mt-3">
+        <h2 class="m0" id="tasks-h">Try these</h2>
+        <button type="button" class="sm" id="guide-open">How to try it</button>
+      </div>
+      <p class="small m0" id="tasks-count" aria-live="polite"></p>
+      <ol class="tasks" id="tasks" aria-labelledby="tasks-h"></ol>
     </section>
 
     <section class="card phone" id="phone" aria-labelledby="who">
@@ -56,7 +68,7 @@
       <div class="controls">
         <div class="microw">
           <button type="button" class="mic" id="mic" aria-label="Hold to speak" disabled>🎤</button>
-          <div class="mic-hint" id="mic-hint">Tap the mic and speak, or type below.</div>
+          <div class="mic-hint" id="mic-hint">Tap the mic, or hold it while you speak. Or type below.</div>
         </div>
         <div id="menu" class="menu-buttons" hidden></div>
         <form class="textrow" id="textform">

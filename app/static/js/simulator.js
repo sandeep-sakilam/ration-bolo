@@ -71,6 +71,8 @@
     const said = bubble("app", reply.text, { gloss: reply.gloss, replay });
     said.lang = reply.browser_lang;  // screen readers pronounce Telugu/Hindi correctly
     const gloss = said.querySelector(".gloss"); if (gloss) gloss.lang = "en";
+    addDrawer(said, reply);
+    markTasks(reply);
     for (const a of reply.actions || []) {
       const note = {
         booking_created: () => `✅ Booked token ${a.token} · ${a.date} ${a.time}`,
@@ -161,8 +163,10 @@
   async function sendText(text, engine) {
     if (!state.session || state.ended || !text.trim()) return;
     bubble("me", text, { meta: engine === "browser" ? "heard by browser speech" : "typed" });
+    setThinking(true);
     try { render(await api(`/api/sim/${state.session}/text`, { text, engine })); }
-    catch (e) { bubble("sys", `Error: ${e.message}`); }
+    catch (e) { bubble("sys", `Something went wrong, please try again (${e.message.slice(0, 40)})`); }
+    finally { setThinking(false); }
   }
 
   async function sendDigit(key) {
@@ -219,8 +223,10 @@
           stream.getTracks().forEach((t) => t.stop());
           const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
           const form = new FormData(); form.append("file", blob, "speech.webm");
+          setThinking(true);
           try { render(await api(`/api/sim/${state.session}/audio`, form)); }
           catch (e) { bubble("sys", `Error: ${e.message}`); }
+          finally { setThinking(false); }
         };
         state.recorder = rec; rec.start(); setListening(true, "Listening… tap again to send");
         setTimeout(() => { if (state.recorder === rec && rec.state === "recording") stopListening(); }, 15000);
@@ -253,7 +259,127 @@
     state.listening = on;
     $("mic").classList.toggle("listening", on);
     $("mic").setAttribute("aria-label", on ? "Stop and send" : "Tap to speak");
-    $("mic-hint").textContent = hint || "Tap the mic and speak, or type below.";
+    $("mic-hint").textContent = hint || "Tap the mic, or hold it while you speak. Or type below.";
+  }
+
+  // --- Mentor-ready simulator (F52): guide, try-it tasks, "What I understood" drawer ---
+  const CALLER_LANG = { lakshmi: "te", ramu: "te", family: "te", unknown: "te", salma: "hi", imran: "hi",
+                        ravi: "en", meena: "en", dealer108: "te" };
+  const TASKS = [
+    { id: "stock", title: "Check rice", say: { te: "Maa shop ki biyyam vachaya?", hi: "Mera ration aaya kya?", en: "Has rice come at my shop?" }, means: "Has rice come at my shop?" },
+    { id: "queue", title: "Hear the queue", say: { te: "Ippudu entha mandi unnaru?", hi: "Kitne log hain?", en: "How many people are waiting?" }, means: "How many people are in the line now?" },
+    { id: "book", title: "Book a slot", say: { te: "Repu poddhuna book cheyyandi", hi: "Kal subah book karo", en: "Book a slot tomorrow morning" }, means: "Book tomorrow morning (then say yes)" },
+    { id: "complaint", title: "Report short rations", say: { te: "Naaku 15 kilolu ichharu", hi: "Mujhe 15 kilo mila", en: "I got only 15 kilos" }, means: "I was given only 15 kg (then say yes)" },
+    { id: "nearby", title: "Machine down → nearby shop", tip: "On the Dealer dashboard press “Machine down”, then call again and ask about rice.", means: "The app offers a nearby open shop" },
+    { id: "level0", title: "Shop with no partner (Level 0)", tip: "Choose Ramu (Telugu) or Imran (Hindi) and ask about rice.", means: "Answered from cardholder reports and public sales data" },
+    { id: "dealer", title: "Dealer voice update", tip: "On the Dealer dashboard say or type “Biyyam aipoyindi” (rice finished).", means: "The dealer updates stock by voice" },
+  ];
+  function store(kind) {
+    try { return window[kind]; } catch (e) { return null; }
+  }
+  function doneTasks() {
+    try { return new Set(JSON.parse(sessionStorage.getItem("rb_tasks") || "[]")); }
+    catch (e) { return new Set(); }
+  }
+  function saveTask(id) {
+    const done = doneTasks();
+    if (done.has(id)) return;
+    done.add(id);
+    try { store("sessionStorage").setItem("rb_tasks", JSON.stringify([...done])); } catch (e) { /* ignore */ }
+    renderTasks();
+  }
+  function renderTasks() {
+    const list = $("tasks"); if (!list) return;
+    try { if (localStorage.getItem("rb_dealer_voice") === "1") saveTaskQuiet("dealer"); } catch (e) { /* ignore */ }
+    const done = doneTasks();
+    const lang = CALLER_LANG[$("caller").value] || "en";
+    list.innerHTML = "";
+    let count = 0;
+    for (const t of TASKS) {
+      const li = document.createElement("li");
+      const ok = done.has(t.id); if (ok) count += 1;
+      li.className = `task${ok ? " done" : ""}`;
+      const tick = document.createElement("span"); tick.className = "tick"; tick.setAttribute("aria-hidden", "true");
+      tick.textContent = ok ? "✓" : "";
+      const body = document.createElement("div");
+      const h = document.createElement("strong"); h.textContent = t.title + (ok ? " (done)" : "");
+      body.appendChild(h);
+      if (t.say) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "say";
+        b.textContent = `“${t.say[lang] || t.say.en}”`;
+        b.setAttribute("aria-label", `Say: ${t.say[lang] || t.say.en}`);
+        b.addEventListener("click", () => trySay(t.say[lang] || t.say.en));
+        body.appendChild(b);
+      } else {
+        const tip = document.createElement("span"); tip.className = "tip"; tip.textContent = t.tip; body.appendChild(tip);
+      }
+      const m = document.createElement("span"); m.className = "means small"; m.textContent = t.means; body.appendChild(m);
+      li.append(tick, body); list.appendChild(li);
+    }
+    const c = $("tasks-count"); if (c) c.textContent = `${count} of ${TASKS.length} done`;
+  }
+  function saveTaskQuiet(id) {
+    const done = doneTasks(); if (done.has(id)) return;
+    done.add(id);
+    try { store("sessionStorage").setItem("rb_tasks", JSON.stringify([...done])); } catch (e) { /* ignore */ }
+  }
+  async function trySay(text) {
+    if (!state.session || state.ended) { await startCall(); }
+    $("textbox").value = text;
+    $("textbox").focus();
+  }
+  function markTasks(reply) {
+    const u = reply.understood || {};
+    const kinds = new Set((reply.actions || []).map((a) => a.type));
+    if (u.intent === "stock" || (u.intents || []).includes("stock")) saveTask(u.level === 0 ? "level0" : "stock");
+    if (u.intent === "queue" || (u.intents || []).includes("queue")) saveTask("queue");
+    if (kinds.has("booking_created")) saveTask("book");
+    if (kinds.has("complaint_filed")) saveTask("complaint");
+    if (kinds.has("nearby_offer")) saveTask("nearby");
+  }
+  const SOURCE_LABEL = { rules: "rules", "language model fallback": "language-model fallback" };
+  function addDrawer(said, reply) {
+    const u = reply.understood;
+    if (!u) return;
+    const d = document.createElement("details"); d.className = "why";
+    const s = document.createElement("summary"); s.textContent = "What I understood"; d.appendChild(s);
+    const dl = document.createElement("dl");
+    const intent = u.intents && u.intents.length > 1 ? u.intents.join(" + ") : (u.intent || (u.yes ? "yes" : u.no ? "no" : "not sure"));
+    const slots = Object.entries(u.slots || {}).filter(([, v]) => v !== null && !(Array.isArray(v) && !v.length))
+      .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join(" · ");
+    const rows = [
+      ["Heard", `“${u.transcript}”`],
+      ["Speech engine", { text: "typed", browser: "browser speech", wispr: "Wispr Flow", sarvam: "Sarvam AI", keypad: "keypad" }[u.engine] || u.engine],
+      ["Understood", intent + (slots ? ` (${slots})` : "")],
+      ["Confidence", u.confidence !== null && u.confidence !== undefined ? `${Math.round(u.confidence * 100)}%` : "–"],
+      ["Decided by", (SOURCE_LABEL[u.source] || u.source) + (u.fallback_ms ? ` (${u.fallback_ms} ms)` : "")],
+      ["Data used", (u.data || []).join("; ") || "–"],
+      ["Rule", u.rule || "–"],
+    ];
+    for (const [k, v] of rows) {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v; dd.lang = "en";
+      dl.append(dt, dd);
+    }
+    d.appendChild(dl);
+    said.appendChild(d);
+  }
+  function setThinking(on) {
+    $("phone").classList.toggle("thinking", on);
+    if (on) $("mic-hint").textContent = "Thinking…";
+    else if (!state.listening) $("mic-hint").textContent = "Tap the mic, or hold it while you speak. Or type below.";
+  }
+  function initGuide() {
+    const guide = $("guide"); if (!guide) return;
+    let seen = false;
+    try { seen = localStorage.getItem("rb_guide_seen") === "1"; } catch (e) { /* ignore */ }
+    guide.hidden = seen;
+    $("guide-close").addEventListener("click", () => {
+      guide.hidden = true;
+      try { localStorage.setItem("rb_guide_seen", "1"); } catch (e) { /* ignore */ }
+      $("start").focus();
+    });
+    $("guide-open").addEventListener("click", () => { guide.hidden = false; $("guide-close").focus(); });
   }
 
   // --- Setup ---
@@ -315,7 +441,18 @@
     for (const p of packs) { const o = new Option(p.name + (p.draft ? " (draft)" : ""), p.state); $("state").add(o); }
     $("start").addEventListener("click", startCall);
     $("hangup").addEventListener("click", hangUp);
-    $("mic").addEventListener("click", startListening);
+    // Tap to talk (tap again to send), or hold to talk (release to send). Keyboard: Enter/Space.
+    let downAt = 0;
+    $("mic").addEventListener("pointerdown", (e) => {
+      if ($("mic").disabled || e.button > 0) return;
+      downAt = Date.now();
+      if (!state.listening) startListening();
+    });
+    $("mic").addEventListener("pointerup", () => {
+      if (downAt && Date.now() - downAt > 450 && state.listening) stopListening();  // held: send
+      downAt = 0;
+    });
+    $("mic").addEventListener("click", (e) => { if (e.detail === 0) startListening(); });
     $("silence").addEventListener("click", sendSilence);
     $("checkin").addEventListener("click", () => sendDigit("9"));
     $("mode-call").addEventListener("click", () => setMode("call"));
@@ -325,6 +462,9 @@
       e.preventDefault(); const t = $("textbox").value; $("textbox").value = ""; sendText(t, "text");
     });
     if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+    initGuide();
+    $("caller").addEventListener("change", renderTasks);
+    renderTasks();
     await loadStatus();
   }
   init();

@@ -40,6 +40,8 @@ def test_simulator_rejects_bad_input(client: TestClient) -> None:
         "family",
         "meena",
         "ramu",
+        "ravi",
+        "imran",
         "dealer108",
         "unknown",
     }
