@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12 19:33 UTC",
+  "generated_at": "2026-12-12 19:48 UTC",
   "unit_tests": {
     "passed": 377,
     "failed": 0,
@@ -14,27 +14,27 @@
   "offscript": {
     "utterances": 572,
     "in_scope": 491,
-    "accuracy": 0.9185,
-    "heldout_accuracy": 0.7921,
+    "accuracy": 0.9328,
+    "heldout_accuracy": 0.802,
     "heldout": 101,
     "wrong_actions": 3,
     "out_of_scope": 81,
-    "out_of_scope_safe": 77,
+    "out_of_scope_safe": 78,
     "by_language": {
-      "en": 0.9583,
-      "hard": 0.869,
-      "hi": 0.8943,
-      "te": 0.9268,
-      "ur": 0.9512
+      "en": 0.9667,
+      "hard": 0.881,
+      "hi": 0.9106,
+      "te": 0.9431,
+      "ur": 0.9756
     },
     "with_fallback": null
   },
   "loadtest": {
-    "requests": 11218,
+    "requests": 11349,
     "errors": 0,
-    "p50_ms": 414,
-    "p95_ms": 873,
-    "max_ms": 1581,
+    "p50_ms": 417,
+    "p95_ms": 818,
+    "max_ms": 1258,
     "target_met": false
   },
   "paid_requests": 0

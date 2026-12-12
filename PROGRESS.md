@@ -1,6 +1,6 @@
 # Progress
 
-Current: F57 next (`feat/f57-final-review`)
+Current: all version 4 items (F47–F57) merged; nothing in progress.
 
 ## Functionality backlog
 
@@ -86,4 +86,4 @@ Version 4 "Round 3 finale" (F47–F57, merge by 13 Dec 2026, 07:00 IST, in order
 - [x] F54 Voice-first completeness: every core task by voice alone, barge-in, dealer voice updates — `feat/f54-voice-complete`
 - [x] F55 Jury pack: investor deck, 3-minute pitch script, Q&A prep, rebuilt PDF — `feat/f55-jury-pack`
 - [x] F56 Finale playbook: mentor demo script, pre-event checklist, live-link runbook, feedback template — `feat/f56-finale-playbook`
-- [ ] F57 Final review: acceptance checks, corpus, load test, fresh-clone check, numbers refreshed — `feat/f57-final-review`
+- [x] F57 Final review: acceptance checks, corpus, load test, fresh-clone check, numbers refreshed — `feat/f57-final-review`

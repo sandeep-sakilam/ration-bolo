@@ -283,7 +283,9 @@
     "naam likho",
     "baari",
     "समय दे",
-    "नंबर लगाओ"
+    "नंबर लगाओ",
+    "time mil jaye",
+    "baje ka time"
    ],
    "ur": [
     "book",
@@ -718,7 +720,10 @@
     "line mein hoon",
     "shop ke bahar",
     "dukaan ke bahar",
-    "लाइन में हूं"
+    "लाइन में हूं",
+    "pahunch chuka",
+    "pahunch chuki",
+    "pahunch gaye"
    ],
    "en": [
     "at the shop",
@@ -739,7 +744,9 @@
    "ur": [
     "pahunch gaya",
     "maujood hoon",
-    "dukaan ke bahar hoon"
+    "dukaan ke bahar hoon",
+    "pahunch chuka",
+    "pahunch chuki"
    ]
   },
   "nearby_yes": {
@@ -1050,7 +1057,11 @@
     "aadhaar",
     "aadhar",
     "kyc",
-    "card renewal"
+    "card renewal",
+    "be added",
+    "added in",
+    "add in card",
+    "add to card"
    ],
    "hi": [
     "naya card",
@@ -1072,7 +1083,10 @@
     "aadhar link",
     "kyc",
     "card kho",
-    "राशन कार्ड कैसे"
+    "राशन कार्ड कैसे",
+    "judwana",
+    "judwani",
+    "jodna hai"
    ],
    "te": [
     "kotha card",
@@ -1089,7 +1103,10 @@
     "address marchali",
     "aadhar link",
     "kyc",
-    "card kavali"
+    "card kavali",
+    "add cheyyali",
+    "add cheyali",
+    "cherpinchali"
    ],
    "ur": [
     "naya card",
@@ -2831,7 +2848,8 @@
    "im",
    "me",
    "we",
-   "reached"
+   "reached",
+   "am"
   ],
   "hi": [
    "main",
@@ -2859,7 +2877,8 @@
    "main",
    "hum",
    "hoon",
-   "maujood"
+   "maujood",
+   "pahunch"
   ]
  },
  "time_words": {

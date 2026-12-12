@@ -82,6 +82,9 @@ DEALER_STATUS_INTENTS = (
     "dealer_machine_up",
 )
 DEALER_INTENTS = (*DEALER_STATUS_INTENTS, "dealer_serve_next", "dealer_waiting")
+# Intents whose words differ from their opposite by one syllable ("cheppakandi" = don't tell,
+# "cheppandi" = tell): matched exactly, never by a close spelling (F57).
+EXACT_ONLY = frozenset({"broadcast_optout"})
 MERGED_MIN = 92.0  # whole-phrase similarity needed when one word is off
 NOUN_HEADS = frozenset(
     {"shop", "dukaan", "dukan", "card", "kard", "office", "दुकान", "कार्ड", "షాప్", "కార్డు"}
@@ -415,7 +418,8 @@ def _understand(text: str, pack: Pack) -> Understanding:
 
     scoring_tokens = _noun_phrases(tokens)
     for intent in CUSTOMER_INTENTS:
-        score = _match_lists(scoring_tokens, pack.raw["intents"].get(intent, {}), t, langs)
+        threshold = 100.0 if intent in EXACT_ONLY else t
+        score = _match_lists(scoring_tokens, pack.raw["intents"].get(intent, {}), threshold, langs)
         if intent == "complaint" and result.kilos is not None:
             score += 2  # "any number of kilos" means a complaint
         if score:
