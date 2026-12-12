@@ -6,12 +6,13 @@ Demo holder labels are shown only here, never spoken or sent.
 
 from __future__ import annotations
 
+import json
 import re
 import secrets
 from datetime import datetime, timedelta
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -47,7 +48,7 @@ from app.ratelimit import RateLimiter
 from app.seed import reset_demo
 from app.services import Services
 from app.speech import pipeline
-from app.understanding import dealer_intent
+from app.understanding import dealer_intent, understand
 
 STATUS_CHANGES = {
     "dealer_stock_out": {"stock": "out"},
@@ -115,6 +116,7 @@ class StatusIn(BaseModel):
 
 class VoiceIn(BaseModel):
     text: str
+    pending: dict[str, Any] | None = None  # the update read back last turn (F54)
 
 
 class ResolveIn(BaseModel):
@@ -410,36 +412,105 @@ def status(
     return _apply_status(db, shop_of(db, x_shop_code), body.stock, body.machine, actor, sender)
 
 
+STATUS_LABELS = {
+    "dealer_stock_out": "rice finished",
+    "dealer_stock_in": "rice in stock",
+    "dealer_machine_down": "machine down",
+    "dealer_machine_up": "machine working",
+}
+VOICE_EXAMPLES = "Say e.g. 'Biyyam vachindi 500 kilolu', 'Machine down', 'Next', 'Entha mandi?'."
+
+
+def _read_back(intent: str, kilos: int | None, shop: Shop, db: Session) -> str:
+    if intent == "dealer_serve_next":
+        order = queue.serving_order(db, shop)
+        if not order:
+            return ""
+        return f"Serve the next family, token {order[0].label}? Say yes to save, or no."
+    label = STATUS_LABELS[intent]
+    if intent == "dealer_stock_in" and kilos:
+        label = f"rice arrived, {kilos} kilos"
+    return f"Mark {label}? Say yes to save, or no."
+
+
+def _apply_voice(
+    db: Session,
+    shop: Shop,
+    pending: dict[str, Any],
+    actor: str,
+    sender: Any,
+    record_sale: bool,
+) -> dict[str, Any]:
+    intent = str(pending.get("intent", ""))
+    if intent == "dealer_serve_next":
+        token = queue.serve_next(db, shop, None, actor=actor, record_sale=record_sale)
+        db.commit()
+        if token is None:
+            return {"understood": True, "intent": intent, "message": "Nobody is waiting."}
+        return {
+            "understood": True,
+            "intent": intent,
+            "saved": True,
+            "served": _token_row(token),
+            "message": f"Saved. Served {token.label}.",
+        }
+    if intent not in STATUS_CHANGES:
+        raise HTTPException(400, "unknown pending update")
+    result = _apply_status(db, shop, actor=actor, sender=sender, **STATUS_CHANGES[intent])
+    kilos = pending.get("kilos")
+    if intent == "dealer_stock_in" and isinstance(kilos, int) and 0 < kilos <= 100_000:
+        queue.log_event(db, actor, "stock_kilos", f"shop:{shop.code}", kilos=kilos)
+        db.commit()
+    pack = get_pack(shop.state_pack)
+    return {"understood": True, "intent": intent, "saved": True, **result,
+            "message": "Saved. " + pack.phrase("dealer_updated", "en",
+                                                status=STATUS_LABELS[intent])}  # fmt: skip
+
+
 def _voice_update(
     db: Session,
     text: str,
     code: str | None = None,
     sender: Any = None,
     actor: str = "dealer_voice",
+    pending: dict[str, Any] | None = None,
+    record_sale: bool = True,
 ) -> dict[str, Any]:
+    """Dealer updates by voice (F54): read back, saved only after a spoken yes.
+    "How many are waiting" is a question and is answered at once."""
     shop = shop_of(db, code)
     pack = get_pack(shop.state_pack)
+    u = understand(text, pack)
+    if pending:
+        if u.yes and not u.no:
+            return {"heard": text, **_apply_voice(db, shop, pending, actor, sender, record_sale)}
+        if u.no and dealer_intent(text, pack) is None:
+            return {"understood": True, "heard": text, "saved": False,
+                    "message": "Not saved. Nothing changed."}  # fmt: skip
     intent = dealer_intent(text, pack)
     if intent is None:
+        return {"understood": False, "heard": text, "message": "Not understood. " + VOICE_EXAMPLES}
+    if intent == "dealer_waiting":
+        info = queue.people_ahead_now(db, shop)
         return {
-            "understood": False,
+            "understood": True,
             "heard": text,
-            "message": "Not understood. Say e.g. 'Biyyam aipoyindi', 'Machine down'.",
+            "intent": intent,
+            "waiting": info.ahead,
+            "message": f"{info.ahead} families waiting, about {info.minutes} minutes.",
         }
-    result = _apply_status(db, shop, actor=actor, sender=sender, **STATUS_CHANGES[intent])
-    label = {
-        "dealer_stock_out": "rice finished",
-        "dealer_stock_in": "rice in stock",
-        "dealer_machine_down": "machine down",
-        "dealer_machine_up": "machine working",
-    }[intent]
-    return {
-        "understood": True,
-        "heard": text,
-        "intent": intent,
-        **result,
-        "message": pack.phrase("dealer_updated", "en", status=label),
-    }
+    kilos = u.kilos if u.kilos is not None else next((n for n in u.numbers if n >= 10), None)
+    message = _read_back(intent, kilos, shop, db)
+    if not message:
+        return {
+            "understood": True,
+            "heard": text,
+            "intent": intent,
+            "message": "Nobody is waiting.",
+        }
+    return {"understood": True, "heard": text, "intent": intent, "confirm": True,
+            "pending": {"intent": intent, "kilos": kilos if intent == "dealer_stock_in" else None},
+            "message": message}  # fmt: skip
 
 
 @router.post("/voice")
@@ -450,15 +521,24 @@ def voice(
     x_shop_code: str = Header(default=""),
 ) -> dict[str, Any]:
     sender = request.app.state.services.sender(db)
-    _, actor = acting(db, request.headers.get("X-Volunteer-Id", ""))
+    volunteer, actor = acting(db, request.headers.get("X-Volunteer-Id", ""))
     return _voice_update(
-        db, body.text[:200], x_shop_code, sender, "dealer_voice" if actor == "dealer" else actor
+        db,
+        body.text[:200],
+        x_shop_code,
+        sender,
+        "dealer_voice" if actor == "dealer" else actor,
+        body.pending,
+        record_sale=volunteer is None,
     )
 
 
 @router.post("/voice-audio")
 def voice_audio(
-    request: Request, file: UploadFile = File(...), db: Session = Depends(get_db)
+    request: Request,
+    file: UploadFile = File(...),
+    pending: str = Form(default=""),
+    db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     services: Services = request.app.state.services
     probe = DialogueSession(
@@ -471,7 +551,17 @@ def voice_audio(
     heard = pipeline.transcribe(services, probe, file.file.read())
     if not heard.ok:
         return {"understood": False, "heard": "", "message": heard.error or "nothing heard"}
-    return _voice_update(db, heard.text, request.headers.get("X-Shop-Code"), services.sender(db))
+    try:
+        waiting = json.loads(pending) if pending else None
+    except ValueError:
+        waiting = None
+    return _voice_update(
+        db,
+        heard.text,
+        request.headers.get("X-Shop-Code"),
+        services.sender(db),
+        pending=waiting if isinstance(waiting, dict) else None,
+    )
 
 
 @router.post("/complaints/{complaint_id}/resolve")

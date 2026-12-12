@@ -48,17 +48,43 @@
   }
 
   function speak(reply) {
-    if (!$("speak").checked) return;
-    if (reply.audio_url) { new Audio(reply.audio_url).play().catch(() => {}); return; }
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+    if (!$("speak").checked) return false;
+    stopReply();
+    if (reply.audio_url) {
+      state.audio = new Audio(reply.audio_url);
+      state.audio.onended = () => listenAgain(reply);
+      state.audio.play().catch(() => listenAgain(reply));
+      return true;
+    }
+    if (!("speechSynthesis" in window)) return false;
     const u = new SpeechSynthesisUtterance(reply.text);
     u.lang = reply.browser_lang;
     const voice = window.speechSynthesis.getVoices().find((v) => v.lang === reply.browser_lang)
       || window.speechSynthesis.getVoices().find((v) => v.lang.startsWith(reply.language));
     if (voice) u.voice = voice;
     u.rate = 0.95;
+    u.onend = () => listenAgain(reply);
     window.speechSynthesis.speak(u);
+    return true;
+  }
+
+  // Hands-free (F54): after the mic is pressed once, each reply is followed by listening
+  // again, so a whole task completes by voice with no further tap. Typing or a key ends it.
+  function listenAgain(reply) {
+    if (!state.handsFree || state.ended || state.listening || reply.ended) return;
+    if (reply.session_id !== state.session) return;
+    setTimeout(() => { if (state.handsFree && !state.ended && !state.listening) startListening(); }, 250);
+  }
+
+  // Barge-in (F54): pressing the mic while a reply plays stops it and listens at once.
+  function stopReply() {
+    let stopped = false;
+    if (state.audio && !state.audio.paused && !state.audio.ended) { state.audio.pause(); stopped = true; }
+    state.audio = null;
+    if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+      window.speechSynthesis.cancel(); stopped = true;
+    }
+    return stopped;
   }
 
   function render(reply) {
@@ -100,7 +126,7 @@
     $("engine-badge").className = `badge ${reply.engine === "backup" ? "bad" : "ok"}`;
     showMenu(reply.menu);
     setChips(reply);
-    speak(reply);
+    if (!speak(reply)) listenAgain(reply);
     if (reply.ended) finish();
   }
 
@@ -140,6 +166,7 @@
   }
 
   function finish() {
+    state.handsFree = false;
     stopListening();
     setActive(false);
     $("meta").textContent = "Call ended · press Start call to call again";
@@ -162,6 +189,7 @@
 
   async function sendText(text, engine) {
     if (!state.session || state.ended || !text.trim()) return;
+    if (engine !== "browser") state.handsFree = false;
     bubble("me", text, { meta: engine === "browser" ? "heard by browser speech" : "typed" });
     setThinking(true);
     try { render(await api(`/api/sim/${state.session}/text`, { text, engine })); }
@@ -171,6 +199,7 @@
 
   async function sendDigit(key) {
     if (!state.session || state.ended) return;
+    state.handsFree = false;
     bubble("me", `⌨ ${key}`, { meta: "keypad" });
     try { render(await api(`/api/sim/${state.session}/digit`, { key })); }
     catch (e) { bubble("sys", `Error: ${e.message}`); }
@@ -212,7 +241,9 @@
 
   async function startListening() {
     if (state.listening) { stopListening(); return; }
-    window.speechSynthesis && window.speechSynthesis.cancel();
+    state.handsFree = true;
+    const bargedIn = stopReply();
+    if (bargedIn) document.body.dataset.bargeIn = String(Number(document.body.dataset.bargeIn || 0) + 1);
     if (useServerSpeech()) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -246,7 +277,8 @@
       else if (e.error !== "aborted") micHelp(e.error);
     };
     r.onend = () => { setListening(false); if (!got) { /* nothing heard */ } };
-    state.recognition = r; r.start(); setListening(true, `Listening (${state.browserLang})…`);
+    state.recognition = r; r.start();
+    setListening(true, bargedIn ? `Stopped the reply. Listening (${state.browserLang})…` : `Listening (${state.browserLang})…`);
   }
 
   function stopListening() {
@@ -272,7 +304,7 @@
     { id: "complaint", title: "Report short rations", say: { te: "Naaku 15 kilolu ichharu", hi: "Mujhe 15 kilo mila", en: "I got only 15 kilos" }, means: "I was given only 15 kg (then say yes)" },
     { id: "nearby", title: "Machine down → nearby shop", tip: "On the Dealer dashboard press “Machine down”, then call again and ask about rice.", means: "The app offers a nearby open shop" },
     { id: "level0", title: "Shop with no partner (Level 0)", tip: "Choose Ramu (Telugu) or Imran (Hindi) and ask about rice.", means: "Answered from cardholder reports and public sales data" },
-    { id: "dealer", title: "Dealer voice update", tip: "On the Dealer dashboard say or type “Biyyam aipoyindi” (rice finished).", means: "The dealer updates stock by voice" },
+    { id: "dealer", title: "Dealer voice update", tip: "On the Dealer dashboard say or type “Biyyam aipoyindi” (rice finished), then say yes when it is read back.", means: "The dealer updates stock by voice" },
   ];
   function store(kind) {
     try { return window[kind]; } catch (e) { return null; }

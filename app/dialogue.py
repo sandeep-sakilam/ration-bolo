@@ -51,7 +51,13 @@ from app.models import (
     mask_phone,
 )
 from app.packs import Pack, get_pack
-from app.understanding import REPORT_INTENTS, Understanding, dealer_intent, understand
+from app.understanding import (
+    DEALER_STATUS_INTENTS,
+    REPORT_INTENTS,
+    Understanding,
+    dealer_intent,
+    understand,
+)
 
 EXPLAIN_RULES = {
     "stock": "Your family's share = members × kilos per person from the state pack",
@@ -76,6 +82,9 @@ EXPLAIN_DATA = {
     ("book", 1): "Tomorrow's 20-minute windows and their bookings",
     ("book", 0): "No bookings at Level 0: the shop's usual crowd by hour (best time)",
 }  # fmt: skip
+# Words that make a cancel a change of time ("change my slot", "time maarchandi", F54).
+CHANGE_STEMS = ("chang", "resched", "shift", "move", "postpon", "badal", "badl", "aage",
+                "maarch", "march", "tabdeel", "మార్చ", "बदल")  # fmt: skip
 _TRACE_DIGITS = re.compile(r"\d{3,}")  # transcripts: card tails and longer
 _REPLY_DIGITS = re.compile(r"\d{4,}")  # replies keep 3-digit tokens like B-036
 INFO_INTENTS = frozenset({"info_about", "info_nfsa", "info_card", "info_complain", "human"})
@@ -558,7 +567,7 @@ class Dialogue:
             self._info(session, u.intent, out)
             return True
         if u.intent == "cancel_booking":
-            self._cancel_booking(session, out)
+            self._cancel_booking(session, out, u)
             return True
         if len(u.intents) > 1 and self._combined(session, u, out):
             return True
@@ -604,8 +613,12 @@ class Dialogue:
         self._goto(session, "main", out)
         out.say("anything_else")
 
-    def _cancel_booking(self, session: DialogueSession, out: _Out) -> None:
-        """Read the caller's next booking back; it is cancelled only after a spoken yes."""
+    def _cancel_booking(
+        self, session: DialogueSession, out: _Out, u: Understanding | None = None
+    ) -> None:
+        """Read the caller's next booking back; it is cancelled only after a spoken yes.
+        "Change my time" / "time maarchandi" then asks for the new time (F54)."""
+        change = u is not None and any(t.startswith(CHANGE_STEMS) for t in u.tokens)
         card = self._card(session)
         token = self.db.scalars(
             select(Token)
@@ -624,6 +637,8 @@ class Dialogue:
             return
         window = self.db.get(Window, token.window_id) if token.window_id else None
         session.data = {**session.data, "cancel_token": token.id}
+        if change and u is not None:
+            session.data = {**session.data, "rebook": {"day": u.day, "session": u.session}}
         out.say(
             "cancel_confirm",
             day=self._day_label(token.date),
@@ -649,11 +664,24 @@ class Dialogue:
                     {"type": "booking_cancelled", "token": f"B-{token.token_no:03d}"}
                 )
             out.say("cancelled")
+            rebook = session.data.get("rebook")
+            if isinstance(rebook, dict):
+                session.data = {
+                    k: v for k, v in session.data.items() if k not in ("cancel_token", "rebook")
+                }
+                if rebook.get("day") or rebook.get("session"):
+                    self._plan_booking(session, rebook.get("day"), rebook.get("session"), out)
+                else:
+                    out.say("rebook_ask")
+                    self._goto(session, "book_when", out)
+                return True
         elif u.no:
             out.say("cancel_kept")
         else:
             return self._in_main(session, u, out)
-        session.data = {k: v for k, v in session.data.items() if k != "cancel_token"}
+        session.data = {
+            k: v for k, v in session.data.items() if k not in ("cancel_token", "rebook")
+        }
         self._goto(session, "main", out)
         self._anything_else(session, out)
         return True
@@ -1088,17 +1116,34 @@ class Dialogue:
 
     def _in_dealer_menu(self, session: DialogueSession, u: Understanding, out: _Out) -> bool:
         pack = get_pack(session.state_pack)
-        intent = dealer_intent(" ".join(u.tokens), pack)
+        intent = dealer_intent(" ".join(u.tokens), pack, DEALER_STATUS_INTENTS)
         if intent is None and u.numbers and str(u.numbers[0]) in incentives.DEALER_KEYS:
             intent = incentives.DEALER_KEYS[str(u.numbers[0])]
         if intent is not None:
-            self._dealer_update(session, intent, out)
+            # Spoken updates are read back and saved after a yes; keys stay one press (F54).
+            session.data = {**session.data, "dealer_pending": intent}
+            out.say("dealer_confirm", status=incentives.DEALER_LABELS[intent])
+            self._goto(session, "dealer_confirm", out)
             return True
         if u.intent == "end" or u.no:
             out.say("goodbye")
             self._goto(session, "ended", out)
             return True
         return False
+
+    def _in_dealer_confirm(self, session: DialogueSession, u: Understanding, out: _Out) -> bool:
+        intent = session.data.get("dealer_pending")
+        session.data = {k: v for k, v in session.data.items() if k != "dealer_pending"}
+        if u.yes and not u.no and intent:
+            self._dealer_update(session, str(intent), out)
+            return True
+        if u.no:
+            out.say("dealer_not_saved")
+            out.say("dealer_again")
+            self._goto(session, "dealer_menu", out)
+            return True
+        self._goto(session, "dealer_menu", out)
+        return self._in_dealer_menu(session, u, out)
 
     # --- nearby shops (F34) -------------------------------------------------------
 
@@ -1607,6 +1652,7 @@ _PART = {
 }
 
 _YES_NO_STATES = {
+    "dealer_confirm",
     "helpline_offer",
     "confirm_reference",
     "nearby_offer",

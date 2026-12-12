@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.clock import ist_to_utc, ist_today, now_utc, to_ist
-from app.models import Complaint, DialogueSession, Event, Token, Turn
+from app.models import Complaint, DecisionTrace, DialogueSession, Event, Token, Turn
 
 TARGETS = {
     "booked_within_20_min": 0.9,
@@ -71,6 +71,42 @@ def _without_partner(db: Session, since: datetime) -> dict[str, Any]:
         + events["grievance_escalated_national"],
         "references_recorded": events["grievance_reference"],
     }
+
+
+TASK_ACTIONS = frozenset(
+    {
+        "booking_created",
+        "booking_cancelled",
+        "complaint_created",
+        "complaint_filed",
+        "nearby_accepted",
+        "checkin",
+        "report_saved",
+    }
+)
+ANSWER_INTENTS = frozenset(
+    {"stock", "queue", "human", "info_about", "info_nfsa", "info_card", "info_complain"}
+)
+NOT_VOICE = frozenset({"text", "keypad", ""})
+
+
+def _voice_alone(db: Session, since: datetime, turns: list[Turn]) -> tuple[int, int]:
+    """Completed tasks (answers given, actions saved) from the decision traces (F53), and
+    how many came from calls where every caller turn so far was spoken (F54)."""
+    by_session: dict[int, list[Turn]] = defaultdict(list)
+    for t in turns:
+        by_session[t.session_id].append(t)
+    done = by_voice = 0
+    for tr in db.scalars(select(DecisionTrace).where(DecisionTrace.created_at >= since)):
+        d = tr.data or {}
+        actions = set(d.get("actions") or [])
+        if not (actions & TASK_ACTIONS or (d.get("intent") in ANSWER_INTENTS and d.get("reply"))):
+            continue
+        done += 1
+        said = [t for t in by_session.get(tr.session_id, []) if t.created_at <= tr.created_at]
+        if said and all((t.engine or "") not in NOT_VOICE for t in said):
+            by_voice += 1
+    return done, by_voice
 
 
 def compute(db: Session, days: int = 7, now: datetime | None = None) -> dict[str, Any]:
@@ -143,6 +179,7 @@ def compute(db: Session, days: int = 7, now: datetime | None = None) -> dict[str
 
     within_20 = sum(1 for w in booked_waits if w <= 20)
     partner = _without_partner(db, since)
+    tasks_done, tasks_by_voice = _voice_alone(db, since, turns)
     return {
         "demo_data": True,
         "days": days,
@@ -165,6 +202,8 @@ def compute(db: Session, days: int = 7, now: datetime | None = None) -> dict[str
             "understood_turns": _pct(understood, len(turns)),
             "backup_engine_sessions": _pct(switched, len(voice_sessions)),
             "engines": dict(engines.most_common()),
+            "tasks_completed": tasks_done,
+            "tasks_by_voice_alone": _pct(tasks_by_voice, tasks_done),
         },
         "complaints": {
             "filed": len(complaints),

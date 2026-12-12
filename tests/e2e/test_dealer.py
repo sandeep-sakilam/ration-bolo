@@ -18,4 +18,7 @@ def test_dealer_login_queue_and_machine_down(page: Page, reset: None) -> None:
     expect(page.locator("#pause-badge")).to_be_visible()
     page.fill("#voice-text", "Machine working")
     page.click("#voice-form button")
+    expect(page.locator("#voice-confirm")).to_contain_text("machine working")  # F54 read-back
+    page.fill("#voice-text", "yes")
+    page.click("#voice-form button")
     expect(page.locator("#machine-badge")).to_have_text("Machine working")

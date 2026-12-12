@@ -56,6 +56,14 @@ def test_serve_next_and_short_amount(client: TestClient) -> None:
     assert client.get("/api/dealer/overview", headers=PIN).json()["waiting"] == 16
 
 
+def _say(client: TestClient, text: str) -> dict:  # type: ignore[type-arg]
+    """F54: a dealer voice update is read back, then saved after a spoken yes."""
+    r = client.post("/api/dealer/voice", json={"text": text}, headers=PIN).json()
+    assert r["confirm"] is True and "Say yes" in r["message"]
+    body = {"text": "avunu", "pending": r["pending"]}
+    return client.post("/api/dealer/voice", json=body, headers=PIN).json()  # type: ignore[no-any-return]
+
+
 def test_status_buttons_and_voice(client: TestClient) -> None:
     r = client.post("/api/dealer/status", json={"machine": "down"}, headers=PIN).json()
     assert r["paused"] is True
@@ -63,13 +71,13 @@ def test_status_buttons_and_voice(client: TestClient) -> None:
         client.post("/api/dealer/status", json={"machine": "broken"}, headers=PIN).status_code
         == 400
     )
-    r = client.post("/api/dealer/voice", json={"text": "Machine working"}, headers=PIN).json()
+    r = _say(client, "Machine working")
     assert r["understood"] and r["machine"] == "working" and r["paused"] is False
-    r = client.post("/api/dealer/voice", json={"text": "Chawal khatam"}, headers=PIN).json()
+    r = _say(client, "Chawal khatam")
     assert r["stock"] == "out" and r["paused"] is True
     sim = client.post("/api/sim/start", json={"caller": "lakshmi"}).json()
     assert "biyyam aipoyindi" in sim["text"]
-    r = client.post("/api/dealer/voice", json={"text": "Biyyam vachindi"}, headers=PIN).json()
+    r = _say(client, "Biyyam vachindi")
     assert r["stock"] == "in_stock"
     assert not client.post("/api/dealer/voice", json={"text": "hello"}, headers=PIN).json()[
         "understood"

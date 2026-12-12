@@ -40,6 +40,8 @@
           `target ${pct(T.adoption)} by month 3`, m.bookings.adoption >= T.adoption),
       kpi(pct(m.voice.voice_success), "of calls finished by voice alone (no menu)",
           `target ${pct(T.voice_success)}`, m.voice.voice_success >= T.voice_success),
+      kpi(pct(m.voice.tasks_by_voice_alone), "of completed tasks done by voice alone",
+          m.voice.tasks_completed ? `${m.voice.tasks_completed} tasks in this demo (no typing, no keys)` : "try a task by voice in the simulator"),
       kpi(num(m.bookings.made), "bookings made", `${m.bookings.late_or_no_show} late or no-show`),
       kpi(num(m.bookings.status_checks_by_phone), "stock/queue checks by phone", "trips not wasted"),
       kpi(pct(m.complaints.resolved_7_days), "complaints resolved within 7 days",

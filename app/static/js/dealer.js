@@ -155,19 +155,35 @@
 
   // Voice status updates: server engine if configured, else the browser's recognition.
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let pending = null;  // the update read back, saved only after a spoken yes (F54)
+  function sayAloud(text, then) {
+    if (!("speechSynthesis" in window)) { if (then) then(); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-IN"; u.rate = 0.95;
+    if (then) u.onend = then;
+    window.speechSynthesis.speak(u);
+  }
+  function showConfirm(text) {
+    const box = $("voice-confirm"); box.textContent = text || ""; box.hidden = !text;
+  }
   function voice() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();  // barge-in
     if (!Recognition) { flash("No speech recognition in this browser: type the phrase instead."); $("voice-text").focus(); return; }
     const r = new Recognition(); r.lang = "te-IN"; r.interimResults = false;
     $("dealer-mic").classList.add("listening");
-    r.onresult = (e) => sendVoice(e.results[0][0].transcript);
+    r.onresult = (e) => sendVoice(e.results[0][0].transcript, true);
     r.onend = () => $("dealer-mic").classList.remove("listening");
     r.onerror = (e) => flash(`Speech recognition: ${e.error}`);
     r.start();
   }
-  async function sendVoice(text) {
-    const r = await act("/voice", { text });
+  async function sendVoice(text, spoken) {
+    const r = await act("/voice", { text, pending });
     if (!r) return;
     flash(`Heard “${r.heard}”: ${r.message}`);
+    pending = r.confirm ? r.pending : null;
+    showConfirm(r.confirm ? `Waiting for yes: ${r.message}` : "");
+    // Read the update back aloud; when it was spoken, listen for the yes straight away.
+    sayAloud(r.message, r.confirm && spoken && Recognition ? voice : null);
     try { localStorage.setItem("rb_dealer_voice", "1"); } catch (e) { /* ticks the simulator's try-it task */ }
   }
 

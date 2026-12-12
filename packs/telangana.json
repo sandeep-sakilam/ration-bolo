@@ -1142,6 +1142,58 @@
     "kis se shikayat",
     "shikayat ka number"
    ]
+  },
+  "dealer_serve_next": {
+   "te": [
+    "next",
+    "taruvata",
+    "taruvati vaallu",
+    "next token",
+    "pilavandi",
+    "serve next"
+   ],
+   "hi": [
+    "next",
+    "agla",
+    "agle ko bulao",
+    "next token",
+    "serve next"
+   ],
+   "ur": [
+    "agla"
+   ],
+   "en": [
+    "next",
+    "serve next",
+    "next token",
+    "call next",
+    "next family"
+   ]
+  },
+  "dealer_waiting": {
+   "te": [
+    "entha mandi",
+    "enthamandi",
+    "entha mandi unnaru",
+    "line lo entha mandi",
+    "waiting entha"
+   ],
+   "hi": [
+    "kitne log",
+    "kitne log hain",
+    "kitne baaki",
+    "line mein kitne"
+   ],
+   "ur": [
+    "kitne log"
+   ],
+   "en": [
+    "how many waiting",
+    "how many people",
+    "how many are waiting",
+    "queue size",
+    "how many in line"
+   ]
   }
  },
  "intent_priority": [
@@ -2463,6 +2515,21 @@
    "te": "Sare, mee slot alaage untundi.",
    "hi": "Theek hai, aapka slot bana rahega.",
    "en": "Okay, your slot stays as it is."
+  },
+  "dealer_confirm": {
+   "te": "{status}, sare na? Avunu ante save chestamu.",
+   "hi": "{status}, theek hai? Haan bolne par save karenge.",
+   "en": "{status}, right? Say yes to save it."
+  },
+  "dealer_not_saved": {
+   "te": "Sare, emi maarchaledu.",
+   "hi": "Theek hai, kuch nahi badla.",
+   "en": "Okay, nothing was changed."
+  },
+  "rebook_ask": {
+   "te": "Kotha time cheppandi: repu poddhuna leda saayantram?",
+   "hi": "Naya samay boliye: kal subah ya shaam?",
+   "en": "Tell me the new time: tomorrow morning or evening?"
   }
  },
  "default_busy_pattern": {
