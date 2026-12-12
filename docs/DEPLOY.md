@@ -152,3 +152,21 @@ stay open 07:00–23:00 IST with no midday break, so mentors testing at any time
 open-shop flow. The status banner and `/api/status` (`demo_hours`) show the hours in use.
 `DEMO_EVENING_CLOSE` still moves the closing time in both modes. Redeploy (or Reset demo) after
 changing it so the demo shops are seeded with the new hours.
+
+## 10. Live reliability (F51)
+
+- **Per-visitor demo sessions.** In demo mode each browser gets its own demo database (a copy
+  of a freshly seeded template, kept next to the main SQLite file in `visitors/`), so mentors
+  using the live link at the same time never see each other's bookings, complaints or machine
+  status. The dealer dashboard's "Shared demo" switch shows the shared demo instead. Phone and
+  WhatsApp webhooks always use the shared demo. Visitor databases idle for 30 minutes are
+  deleted.
+- **Circuit breakers.** Speech-to-text, reply voice, the language-model fallback and messaging
+  each skip a provider for 2 minutes after 3 failures within 60 s; `/api/status` shows each as
+  live, degraded or off.
+- **Watchdog.** `python scripts/watch_live.py https://<live link>` checks `/health`,
+  `/api/status` and one scripted conversation every minute and prints OK or the failure.
+- **Load test.** `make loadtest` (30 concurrent conversations for 3 minutes, mocked providers)
+  writes `docs/eval/LOADTEST.md`.
+- **Database.** PostgreSQL connections use `pool_pre_ping`, so a dropped connection is replaced
+  on the next request without a restart; SQLite runs in WAL mode with `synchronous=NORMAL`.

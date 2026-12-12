@@ -24,6 +24,7 @@ from typing import Any, Protocol
 
 import httpx
 
+from app import reliability
 from app.packs import Pack
 from app.understanding import Understanding, normalise
 
@@ -148,12 +149,16 @@ class BaseFallback:
             self.cache.move_to_end(key)
             cached = self.cache[key]
             return replace(cached, text=u.text, tokens=u.tokens) if cached else None
+        if not reliability.available("language_model"):
+            return None  # breaker open (F51): the clarifying reply
         t0 = time.perf_counter()
+        failed = False
         try:
             raw = self.complete(prompt(text))
         except Exception:  # noqa: BLE001 - any provider failure means "ask the caller"
-            raw = None
+            raw, failed = None, True
         self.last_ms = (time.perf_counter() - t0) * 1000
+        reliability.record("language_model", not failed and self.last_ms <= TIMEOUT_S * 1000)
         result = validate(raw, u) if raw is not None and self.last_ms <= TIMEOUT_S * 1000 else None
         self.cache[key] = result
         if len(self.cache) > CACHE_SIZE:

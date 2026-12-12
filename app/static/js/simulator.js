@@ -85,7 +85,13 @@
         language_switched: () => `🌐 Language: ${a.language}`,
         summary_sent: () => "✉ Text summary sent (see dealer outbox)",
         call_ended: () => "Call ended",
+        booking_cancelled: () => `🗑 Slot ${a.token} cancelled`,
+        two_in_one: () => `➕ Two requests answered: ${a.intents.join(" + ")}`,
+        provider_notice: () => a.detail === "use_browser_speech"
+          ? "⚠ Speech service busy: using your browser's own recognition for now"
+          : `⚠ Speech service slow: switched to ${a.detail.split(":")[1] || "the backup"}`,
       }[a.type];
+      if (a.type === "provider_notice" && a.detail === "use_browser_speech") state.forceBrowser = true;
       if (note) bubble("sys", note());
     }
     $("engine-badge").textContent = `engine: ${reply.engine === "backup" ? "backup" : "primary"}`;
@@ -181,7 +187,23 @@
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   function useServerSpeech() {
-    return state.status && state.status.server_speech_to_text && navigator.mediaDevices && window.MediaRecorder;
+    return !state.forceBrowser && state.status && state.status.server_speech_to_text
+      && navigator.mediaDevices && window.MediaRecorder;
+  }
+
+  // Microphone problems get a short fix and the call continues by typing (F51).
+  const MIC_HELP = {
+    "not-allowed": "Microphone blocked: allow it from the lock icon in the address bar, or type below.",
+    NotAllowedError: "Microphone blocked: allow it from the lock icon in the address bar, or type below.",
+    "service-not-allowed": "Speech recognition is blocked in this browser: type below, or try Chrome.",
+    "audio-capture": "No microphone found: plug one in, or type below.",
+    NotFoundError: "No microphone found: plug one in, or type below.",
+    network: "Speech recognition needs the internet: check the connection, or type below.",
+    quiet: "I couldn't hear you: speak a little closer to the microphone, or type below.",
+  };
+  function micHelp(kind) {
+    bubble("sys", MIC_HELP[kind] || "The microphone isn't working right now: type below and the call continues.");
+    $("textbox").focus();
   }
 
   async function startListening() {
@@ -202,7 +224,7 @@
         };
         state.recorder = rec; rec.start(); setListening(true, "Listening… tap again to send");
         setTimeout(() => { if (state.recorder === rec && rec.state === "recording") stopListening(); }, 15000);
-      } catch (e) { bubble("sys", "Microphone not available: type instead."); }
+      } catch (e) { micHelp(e && e.name); }
       return;
     }
     if (!Recognition) {
@@ -213,7 +235,10 @@
     r.lang = state.browserLang; r.interimResults = false; r.maxAlternatives = 1;
     let got = false;
     r.onresult = (e) => { got = true; sendText(e.results[0][0].transcript, "browser"); };
-    r.onerror = (e) => { if (e.error === "no-speech") { got = true; sendSilence(); } else bubble("sys", `Speech recognition: ${e.error}. Type instead.`); };
+    r.onerror = (e) => {
+      if (e.error === "no-speech") { got = true; micHelp("quiet"); sendSilence(); }
+      else if (e.error !== "aborted") micHelp(e.error);
+    };
     r.onend = () => { setListening(false); if (!got) { /* nothing heard */ } };
     state.recognition = r; r.start(); setListening(true, `Listening (${state.browserLang})…`);
   }

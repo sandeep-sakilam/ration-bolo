@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Awaitable, Callable
+import asyncio
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app import __version__
 from app import admin as admin_module
@@ -26,8 +29,45 @@ from app.packs import all_packs
 from app.reminders import dashboard_rows, start_scheduler
 from app.seed import seed_if_empty
 from app.services import build_services
+from app.visitors import VisitorDatabases
 
 STATIC_DIR = Path(__file__).parent / "static"
+
+
+class CacheStatic:
+    """Cache headers for /static and /audio, as a plain ASGI middleware (cheaper on every
+    request than an @app.middleware("http") hook), F51."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or not scope["path"].startswith(("/static/", "/audio/")):
+            await self.app(scope, receive, send)
+            return
+
+        async def send_cached(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                headers.setdefault("Cache-Control", "public, max-age=3600")
+            await send(message)
+
+        await self.app(scope, receive, send_cached)
+
+
+def visitor_folder(database_url: str) -> Path:
+    """Next to the SQLite database file (/srv/data on Railway), else ./data."""
+    if database_url.startswith("sqlite") and "///" in database_url:
+        path = database_url.split("///", 1)[-1]
+        if path and path != ":memory:":
+            return Path(path).parent / "visitors"
+    return Path("data") / "visitors"
+
+
+async def _sweep(visitors: VisitorDatabases) -> None:
+    while True:
+        await asyncio.sleep(300)
+        await asyncio.to_thread(visitors.cleanup)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -41,11 +81,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             seed_if_empty(db)
 
     services = build_services(settings)
+    visitors = (
+        VisitorDatabases(visitor_folder(settings.database_url)) if settings.demo_active else None
+    )
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         scheduler = start_scheduler(factory, services) if settings.scheduler_enabled else None
+        sweeper = asyncio.create_task(_sweep(visitors)) if visitors is not None else None
         yield
+        if sweeper:
+            sweeper.cancel()
         if scheduler:
             scheduler.shutdown(wait=False)
         engine.dispose()
@@ -54,20 +100,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.add_middleware(GZipMiddleware, minimum_size=500)
 
-    @app.middleware("http")
-    async def cache_static(
-        request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
-        response = await call_next(request)
-        if request.url.path.startswith(("/static/", "/audio/")):
-            response.headers.setdefault("Cache-Control", "public, max-age=3600")
-        return response
+    app.add_middleware(CacheStatic)
 
     app.state.packs = packs
     app.state.services = services
     app.state.dealer_extras = dashboard_rows
     app.state.engine = engine
     app.state.sessionmaker = factory
+    app.state.visitors = visitors
 
     @app.get("/health")
     def health() -> dict[str, object]:

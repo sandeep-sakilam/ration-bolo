@@ -17,6 +17,7 @@ class Transcript:
     language: str | None = None
     confidence: float | None = None
     error: str | None = None
+    notice: str | None = None  # a provider was skipped or failed over this turn (F51)
 
     @property
     def ok(self) -> bool:

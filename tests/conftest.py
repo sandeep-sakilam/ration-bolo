@@ -22,10 +22,14 @@ FIXED_NOW = datetime(2026, 11, 27, 5, 30)
 
 @pytest.fixture(autouse=True)
 def frozen_clock() -> Iterator[datetime]:
+    from app import llm, reliability
+    from app.channels.simulator import IP_CEILING, VISITOR_LIMIT
     from app.channels.twilio_common import IP_LIMIT, PHONE_LIMIT
 
-    IP_LIMIT.reset()
-    PHONE_LIMIT.reset()
+    for limiter in (IP_LIMIT, PHONE_LIMIT, VISITOR_LIMIT, IP_CEILING):
+        limiter.reset()
+    reliability.reset()
+    llm.register(None)
     clock.freeze(FIXED_NOW)
     yield FIXED_NOW
     clock.freeze(None)

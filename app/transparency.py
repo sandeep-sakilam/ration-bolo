@@ -227,6 +227,7 @@ def _page(title: str, body: str) -> str:
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title><link rel="stylesheet" href="/static/css/app.css">
+<script src="/static/js/visitor.js"></script>
 <style>@media print {{ header.top, footer.foot, .noprint {{ display: none; }} }}</style>
 </head><body>
 <header class="top"><h1>Ration Bolo <span class="badge demo">Demo data</span></h1>

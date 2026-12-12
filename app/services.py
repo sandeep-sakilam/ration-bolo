@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 from sqlalchemy.orm import Session
 
-from app import demohours, llm
+from app import demohours, llm, reliability
 from app.channels.exotel import ExotelMessenger
 from app.channels.messaging import Messenger, MockMessenger, TwilioMessenger
 from app.config import Settings
@@ -163,6 +163,28 @@ class Services:
                 "note": "needs a department agreement · using dealer dashboard (demo data)",
             },
         ]
+        breakers = {
+            "speech_to_text": "stt:wispr",
+            "speech_to_text_backup": "stt:sarvam",
+            "reply_voice": "reply_voice",
+            "sms": "messaging",
+            "whatsapp": "messaging",
+            "voice_calls": "messaging",
+        }
+        for item in services:
+            name = breakers.get(str(item["service"]))
+            if not item.get("ready"):
+                item["state"] = "off"
+            elif name and reliability.state(name) == "degraded":
+                item["state"] = "degraded"
+                item["note"] = f"{item['note']} · degraded: skipped for 2 minutes after 3 failures"
+            else:
+                item["state"] = "live"
+        stt_up = any(
+            reliability.available(f"stt:{e.name}")
+            for e in (self.stt_primary, self.stt_backup)
+            if e is not None
+        )
         public = bool(s.public_base_url)
         channels = {
             "simulator": {"ready": True, "note": "works with no keys"},
@@ -204,6 +226,7 @@ class Services:
             "demo_hours": demohours.status(),
             "language_model_fallback": {
                 "enabled": llm.current() is not None,
+                "state": "off" if llm.current() is None else reliability.state("language_model"),
                 "provider": getattr(llm.current(), "name", None),
                 "note": (
                     "off (LLM_FALLBACK not set)"
@@ -211,7 +234,7 @@ class Services:
                     else f"on: {llm.current().name}"  # type: ignore[union-attr]
                 ),
             },
-            "server_speech_to_text": self.server_stt,
+            "server_speech_to_text": self.server_stt and stt_up,
             "server_voice": self.tts.name != "mock",
             "services": services,
             "channels": channels,

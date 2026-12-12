@@ -191,3 +191,14 @@
   $("logout").addEventListener("click", () => logout());
   login();  // opens straight away when the server has no PIN set (no login wall)
 })();
+
+// "Shared demo" switch (F51): off by default, so each visitor has their own demo data.
+(function () {
+  const box = document.getElementById("shared-demo");
+  if (!box) return;
+  box.checked = /(?:^|; )rb_shared=1/.test(document.cookie);
+  box.addEventListener("change", () => {
+    document.cookie = `rb_shared=${box.checked ? 1 : 0}; path=/; max-age=1800; SameSite=Lax`;
+    location.reload();
+  });
+})();

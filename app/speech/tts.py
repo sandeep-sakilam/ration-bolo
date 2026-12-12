@@ -11,6 +11,7 @@ from typing import Protocol
 
 import httpx
 
+from app import reliability
 from app.speech.stt import describe_error
 
 
@@ -133,7 +134,17 @@ class ReplyVoice:
         path = self.dir / f"{audio_id}.wav"
         if path.exists():
             return audio_id
-        audio = self.tts.synthesize(text, language_code)
+        real = getattr(self.tts, "name", "mock") != "mock"
+        if real and not reliability.available("reply_voice"):
+            return None  # breaker open (F51): the browser speaks the reply instead
+        try:
+            audio = reliability.with_retry(
+                lambda: self.tts.synthesize(text, language_code), bool, retries=1 if real else 0
+            )
+        except Exception:  # noqa: BLE001 - a voice failure must never break the reply
+            audio = None
+        if real:
+            reliability.record("reply_voice", bool(audio))
         if not audio:
             return None
         self.dir.mkdir(parents=True, exist_ok=True)
