@@ -15,7 +15,9 @@ def test_check39_first_visit_tasks_drawer_on_a_phone(browser: Browser, server: s
     guide = page.locator("#guide")
     expect(guide).to_be_visible()
     expect(guide).to_contain_text("English, Hindi or Telugu")
-    violations = Axe().run(page, options={"runOnly": {"type": "tag", "values": TAGS}}).response["violations"]
+    violations = (
+        Axe().run(page, options={"runOnly": {"type": "tag", "values": TAGS}}).response["violations"]
+    )
     assert violations == []
     page.click("#guide-close")
     expect(guide).to_be_hidden()
@@ -38,7 +40,9 @@ def test_check39_first_visit_tasks_drawer_on_a_phone(browser: Browser, server: s
     expect(drawer).to_contain_text("members × kilos per person")
     expect(page.locator("#tasks .task.done").first).to_contain_text("Check rice (done)")
     assert page.evaluate("document.documentElement.scrollWidth") <= 360  # no horizontal scroll
-    violations = Axe().run(page, options={"runOnly": {"type": "tag", "values": TAGS}}).response["violations"]
+    violations = (
+        Axe().run(page, options={"runOnly": {"type": "tag", "values": TAGS}}).response["violations"]
+    )
     assert [v["id"] for v in violations] == []
     # The guide can be reopened.
     page.click("#guide-open")
