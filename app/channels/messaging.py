@@ -11,6 +11,7 @@ from typing import Any, Protocol
 from sqlalchemy.orm import Session
 from twilio.twiml.voice_response import VoiceResponse
 
+from app import reliability
 from app.models import Outbox, mask_phone
 
 log = logging.getLogger("ration_bolo.messaging")
@@ -79,6 +80,9 @@ class TwilioMessenger:
         self.client = client
 
     def _send(self, db: Session, channel: str, to: str, body: str, **kwargs: Any) -> Outbox:
+        if not reliability.available("messaging"):
+            # Breaker open (F51): keep the message in the outbox instead of waiting on Twilio.
+            return record(db, channel, to, body, "failed")
         try:
             if channel == "call":
                 self.client.calls.create(to=to, from_=self.voice_from, **kwargs)
@@ -88,6 +92,7 @@ class TwilioMessenger:
         except Exception as exc:  # network, auth, unverified number on trial accounts...
             log.warning("twilio %s send failed: %s", channel, type(exc).__name__)
             status = "failed"
+        reliability.record("messaging", status == "sent")
         return record(db, channel, to, body, status)
 
     def send_sms(self, db: Session, to: str, body: str) -> Outbox:

@@ -8,8 +8,8 @@ speech ("Kal ka slot book cheyyandi") works.
 from __future__ import annotations
 
 import unicodedata
-from collections import Counter
-from dataclasses import dataclass, field
+from collections import Counter, OrderedDict
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
 from rapidfuzz import fuzz, process
@@ -151,9 +151,15 @@ def _similar(a: str, b: str, threshold: float) -> bool:
     return fuzz.ratio(a, b) >= threshold
 
 
+@lru_cache(maxsize=16384)
+def _phrase_words(phrase: str) -> tuple[str, ...]:
+    """Pack keywords are normalised once, not on every comparison."""
+    return tuple(normalise(phrase))
+
+
 def find_phrase(tokens: list[str], phrase: str, threshold: float) -> int:
     """Index where ``phrase`` (one or more words) starts in ``tokens``, or -1."""
-    words = normalise(phrase)
+    words = _phrase_words(phrase)
     n = len(words)
     if n == 0 or n > len(tokens):
         return -1
@@ -363,7 +369,27 @@ def _confidence(u: Understanding) -> float:
     return 0.9 if top >= 2 else 0.7
 
 
+_CACHE: OrderedDict[tuple[str, int], Understanding] = OrderedDict()
+CACHE_SIZE = 4096
+
+
 def understand(text: str, pack: Pack) -> Understanding:
+    """Understand one utterance. Results are memoised per pack (common phrases repeat
+    across callers); each call gets its own copy, so callers can never change the cache."""
+    key = (text, id(pack))
+    hit = _CACHE.get(key)
+    if hit is None:
+        hit = _understand(text, pack)
+        _CACHE[key] = hit
+        if len(_CACHE) > CACHE_SIZE:
+            _CACHE.popitem(last=False)
+    return replace(
+        hit, tokens=list(hit.tokens), scores=dict(hit.scores), numbers=list(hit.numbers),
+        intents=list(hit.intents),
+    )  # fmt: skip
+
+
+def _understand(text: str, pack: Pack) -> Understanding:
     tokens = normalise(text)
     result = Understanding(text=text, tokens=tokens)
     if not tokens:

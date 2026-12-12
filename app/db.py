@@ -36,6 +36,7 @@ def make_engine(url: str) -> Engine:
             cur = dbapi_conn.cursor()
             cur.execute("PRAGMA foreign_keys=ON")
             cur.execute("PRAGMA journal_mode=WAL")
+            cur.execute("PRAGMA synchronous=NORMAL")  # safe with WAL; no fsync per commit
             cur.close()
 
         return engine
@@ -53,7 +54,14 @@ def make_sessionmaker(engine: Engine) -> sessionmaker[Session]:
 
 
 def get_db(request: Request) -> Iterator[Session]:
+    """The shared database, or in demo mode the visitor's own demo database (F51) when the
+    browser sent an ``rb_visitor`` cookie and has not switched on "Shared demo"."""
     factory: sessionmaker[Session] = request.app.state.sessionmaker
+    visitors = getattr(request.app.state, "visitors", None)
+    if visitors is not None:
+        vid = request.cookies.get("rb_visitor")
+        if visitors.valid(vid) and request.cookies.get("rb_shared") != "1":
+            factory = visitors.factory(vid)
     db = factory()
     try:
         yield db

@@ -12,14 +12,17 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.channels.twilio_common import IP_LIMIT
 from app.db import get_db
 from app.dialogue import Event, Reply
 from app.models import DialogueSession
 from app.packs import get_pack
+from app.ratelimit import RateLimiter
 from app.seed import DEMO_CALLERS
 from app.services import Services
 from app.speech import pipeline
+
+VISITOR_LIMIT = RateLimiter(limit=30, window_seconds=60)
+IP_CEILING = RateLimiter(limit=600, window_seconds=60)
 
 router = APIRouter(prefix="/api/sim", tags=["simulator"])
 
@@ -66,6 +69,7 @@ def reply_payload(
         "audio_url": f"/audio/{audio_id}" if audio_id else None,
         "channel": session.channel,
         "heard": heard,
+        "understood": reply.understood,
     }
 
 
@@ -83,7 +87,11 @@ def callers() -> list[dict[str, str]]:
 
 @router.post("/start")
 def start(body: StartIn, request: Request, db: Session = Depends(get_db)) -> dict[str, Any]:
-    IP_LIMIT.check(f"sim:{request.client.host if request.client else ''}")
+    # Per visitor first, the IP only as a high ceiling: a room of mentors shares one Wi-Fi (F51).
+    ip = request.client.host if request.client else ""
+    visitor = request.cookies.get("rb_visitor") or f"ip:{ip}"
+    VISITOR_LIMIT.check(f"sim:{visitor}")
+    IP_CEILING.check(f"sim-ip:{ip}")
     if body.caller not in DEMO_CALLERS:
         raise HTTPException(400, "unknown caller")
     if body.state not in request.app.state.packs:
@@ -125,7 +133,16 @@ def audio(
     )
     db.commit()
     info = {"text": heard.text, "engine": heard.engine, "error": heard.error}
-    return reply_payload(services, session, reply, info)
+    payload = reply_payload(services, session, reply, info)
+    if heard.notice and heard.notice not in session.data.get("notices", []):
+        # One short notice per session when a provider was skipped or failed over (F51).
+        session.data = {**session.data, "notices": [*session.data.get("notices", []), heard.notice]}
+        payload["actions"] = [
+            *payload.get("actions", []),
+            {"type": "provider_notice", "detail": heard.notice},
+        ]
+        db.commit()
+    return payload
 
 
 @router.post("/{session_id}/digit")
