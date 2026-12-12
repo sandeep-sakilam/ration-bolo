@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 from sqlalchemy.orm import Session
 
+from app import demohours
 from app.channels.exotel import ExotelMessenger
 from app.channels.messaging import Messenger, MockMessenger, TwilioMessenger
 from app.config import Settings
@@ -200,6 +201,7 @@ class Services:
         }
         return {
             "demo_data": True,
+            "demo_hours": demohours.status(),
             "server_speech_to_text": self.server_stt,
             "server_voice": self.tts.name != "mock",
             "services": services,

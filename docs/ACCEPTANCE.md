@@ -34,6 +34,7 @@
 | 30 | Machine down at 01:30, 14:00, 21:00: Shop 112 offer says closed and when it opens, and "yes" repeats the same time and wait; 11:00 and 17:00 unchanged | `tests/test_closed_shop.py::test_check30_…` |
 | 31 | At closed hours Ramu's stock answer and `/shop/112` say "this morning" / "yesterday evening", never "in the last 30 minutes"; open hours unchanged | `tests/test_closed_shop.py::test_check31_…` |
 | 32 | Every reply of checks 30–31 fits the length budget and has no "HH:MM" advice time | `tests/test_closed_shop.py` (`_check_budget`) |
+| 33 | `DEMO_HOURS=continuous` at 14:00 IST: Lakshmi's flow gives open-shop replies and machine down offers Shop 112 "go now"; `standard` unchanged | `tests/test_demo_hours.py::test_check33_…` |
 
 Run everything locally:
 

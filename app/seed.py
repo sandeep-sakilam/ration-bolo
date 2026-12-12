@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import os
 import random
-import re
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from app import demohours
 from app.clock import ist_to_utc, ist_today, now_utc
 from app.crowd import reporter_hash
 from app.models import (
@@ -46,15 +45,11 @@ SHOP_CODE = "108"
 
 
 def _evening_close() -> str:
-    """Demo shops' evening closing time. DEMO_EVENING_CLOSE (HH:MM, 17:00-23:59) moves it on
-    a live demo, e.g. "22:00" while recording the video; default 20:00 (spec pilot hours)."""
-    value = os.environ.get("DEMO_EVENING_CLOSE", "").strip()
-    if re.fullmatch(r"(1[7-9]|2[0-3]):[0-5]\d", value):
-        return value
-    return "20:00"
+    """Kept for callers and tests: the evening closing time (see app.demohours)."""
+    return demohours.sessions()[-1][1] if demohours.mode() == demohours.STANDARD else "20:00"
 
 
-PILOT_SESSIONS = [["08:00", "12:00"], ["16:00", _evening_close()]]
+PILOT_SESSIONS = demohours.sessions()  # DEMO_HOURS / DEMO_EVENING_CLOSE (F48)
 KG_PER_PERSON_RICE = 6
 
 DEMO_CALLERS = {
@@ -135,7 +130,7 @@ def seed_demo(db: Session, now: datetime | None = None) -> None:
         name="Fair Price Shop 108",
         area="Malakpet, Hyderabad",
         state_pack="telangana",
-        sessions=PILOT_SESSIONS,
+        sessions=demohours.sessions(),
         families_per_hour=30,
         booked_share=0.5,
         status_stock="in_stock",
@@ -344,7 +339,7 @@ def _seed_tamil_nadu(db: Session) -> None:
         name="Fair Price Shop 201",
         area="Tambaram, Chennai (draft pack)",
         state_pack="tamil_nadu",
-        sessions=PILOT_SESSIONS,
+        sessions=demohours.sessions(),
         families_per_hour=30,
         booked_share=0.5,
         status_stock="in_stock",
@@ -432,7 +427,7 @@ def _seed_v3_shops(db: Session, shop108: Shop) -> None:
             name=name,
             area=area,
             state_pack="telangana",
-            sessions=PILOT_SESSIONS,
+            sessions=demohours.sessions(),
             families_per_hour=30,
             booked_share=0.5,
             status_stock="in_stock",
