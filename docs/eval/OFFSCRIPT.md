@@ -9,7 +9,7 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 | Run | In-scope accuracy | Held-out accuracy | Wrong actions | Out-of-scope handled safely | Turns needing fallback |
 | --- | --- | --- | --- | --- | --- |
 | Before the F49 fixes (same corpus, baseline) | 49.9% | 50.5% | 44 | – | – |
-| Rules only | 91.9% (451/491) | 79.2% | 3 | 77/81 | 0.0% |
+| Rules only | 93.3% (458/491) | 80.2% | 3 | 78/81 | 0.0% |
 
 **Targets (F49):** at least 90% in-scope accuracy overall and 85% in each language (met: see below); zero wrong actions on the whole corpus and the held-out set at the same level (**not yet met**: see the failures list). A *wrong action* here means the rules picked an action intent (book, complaint, cancel, report, check-in) the caller did not mean. In the live dialogue every action is still read back and saved only after a spoken yes, so a wrong guess asks a wrong question but cannot save anything on its own.
 
@@ -19,25 +19,25 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 
 | Language | Accuracy |
 | --- | --- |
-| English | 95.8% |
-| Hard cases | 86.9% |
-| Hindi / Hinglish | 89.4% |
-| Telugu / Tenglish | 92.7% |
-| Urdu-flavoured Hindi | 95.1% |
+| English | 96.7% |
+| Hard cases | 88.1% |
+| Hindi / Hinglish | 91.1% |
+| Telugu / Tenglish | 94.3% |
+| Urdu-flavoured Hindi | 97.6% |
 
 ## Accuracy per expected intent (rules only)
 
 | Intent | Utterances | Correct |
 | --- | --- | --- |
-| (none: out of scope / unclear) | 81 | 95.1% |
-| book | 63 | 90.5% |
+| (none: out of scope / unclear) | 81 | 96.3% |
+| book | 63 | 92.1% |
 | cancel_booking | 26 | 92.3% |
-| checkin | 18 | 72.2% |
+| checkin | 18 | 83.3% |
 | complaint | 50 | 96.0% |
 | end | 21 | 95.2% |
 | human | 24 | 87.5% |
 | info_about | 16 | 81.2% |
-| info_card | 18 | 77.8% |
+| info_card | 18 | 94.4% |
 | info_complain | 14 | 92.9% |
 | info_nfsa | 18 | 94.4% |
 | no | 18 | 94.4% |
@@ -46,29 +46,27 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 | report_queue | 25 | 92.0% |
 | report_stock_in | 15 | 86.7% |
 | report_stock_out | 18 | 83.3% |
-| stock | 68 | 89.7% |
+| stock | 68 | 91.2% |
 | yes | 19 | 100.0% |
 
 ## Confusion pairs (expected → predicted, rules only)
 
 - stock → none: 5
-- info_card → none: 4
-- book → none: 3
 - info_about → none: 3
+- book → none: 2
 - report_stock_out → stock: 2
 - human → none: 2
 - book → queue + book: 2
-- checkin → none: 2
 - stock → report_stock_in: 1
 - cancel_booking → book: 1
 - report_stock_in → stock: 1
 - checkin → book: 1
 - cancel_booking → none: 1
 - info_nfsa → stock: 1
+- info_card → none: 1
 - report_stock_out → none: 1
 - checkin → queue: 1
 - info_complain → none: 1
-- stock → broadcast_optout: 1
 - complaint → none: 1
 - report_stock_in + report_queue → report_queue: 1
 - complaint + human → human: 1
@@ -79,7 +77,7 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 
 Slots (day, session, kilos, people) correct on 97.0% of the correctly understood utterances that carry them.
 
-## Every failure, rules only (40)
+## Every failure, rules only (33)
 
 | id | held-out | text | expected | predicted | wrong action |
 | --- | --- | --- | --- | --- | --- |
@@ -87,30 +85,24 @@ Slots (day, session, kilos, people) correct on 97.0% of the correctly understood
 | en-028 | yes | tomorrow after 4 o clock can i get a token | book | none |  |
 | en-052 | yes | stock is completed nothing left | report_stock_out | stock |  |
 | en-076 | yes | is this the ration office | info_about | none |  |
-| en-085 |  | my baby name has to be added in ration card what to do | info_card | none |  |
 | hi-007 |  | bhaiya dukaan pe chawal aa gaya hai | stock | report_stock_in | **yes** |
 | hi-012 |  | hamare card pe kitna milega | stock | none |  |
 | hi-033 | yes | mera slot change kar dijiye | cancel_booking | book | **yes** |
 | hi-041 | yes | gaadi aayi hai maal utar raha hai | report_stock_in | stock |  |
 | hi-056 | yes | aa gayi hoon slot ke liye | checkin | book | **yes** |
-| hi-068 |  | bachche ka naam card mein judwana hai | info_card | none |  |
 | hi-100 | yes | टाइम बदलना है | cancel_booking | none |  |
 | hi-111 | yes | एक व्यक्ति को कितना किलो अनाज मिलता है | info_nfsa | stock |  |
 | hi-112 |  | नया राशन कार्ड कैसे बनवाएं | info_card | none |  |
 | hi-122 | yes | स्टॉक नहीं है बोल रहे हैं | report_stock_out | none |  |
 | hi-123 | yes | डीलर का नंबर दे दो | human | none |  |
-| hi-127 |  | kal subah naukri pe jaana hai to saat aath baje ka time mil jaye to accha | book | none |  |
 | hi-130 | yes | main line mein lag gaya hoon | checkin | queue |  |
 | te-013 |  | dealer ippudu panchutunnara | stock | none |  |
 | te-022 |  | naku oka slot kavali | book | queue + book |  |
 | te-026 |  | poddhuna time kavali | book | queue + book |  |
 | te-063 | yes | deeni tho emi cheyyochu | info_about | none |  |
-| te-068 |  | maa papa peru card lo add cheyyali | info_card | none |  |
 | te-071 | yes | firyadu number enti | info_complain | none |  |
-| te-087 | yes | rice vachinda ledha cheppandi | stock | broadcast_optout |  |
 | te-110 | yes | ఇది ఏ సర్వీస్ | info_about | none |  |
 | te-123 | yes | డీలర్ నంబర్ ఇవ్వండి | human | none |  |
-| ur-021 |  | main dukaan pahunch chuka hoon | checkin | none |  |
 | ur-037 |  | assalam alaikum janab ye maloom karna tha ke is maheene ka ration dukaan par aaya ya nahi | stock | none |  |
 | hard-027 |  | bi yam vacha ya | stock | none |  |
 | hard-039 |  | thirty five should come i got twenty five | complaint | none |  |
@@ -121,5 +113,4 @@ Slots (day, session, kilos, people) correct on 97.0% of the correctly understood
 | hard-053 | yes | tomorrow no today evening only | book | none |  |
 | hard-090 | yes | know | no | none |  |
 | hard-098 | yes | rice over | report_stock_out | stock |  |
-| hard-101 |  | am at shop | checkin | none |  |
 | hard-102 | yes | how much rash | queue | none |  |

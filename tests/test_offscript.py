@@ -35,7 +35,7 @@ def test_check34_no_regression_on_safety_and_heldout(numbers: dict[str, object])
     # Ratchet at the measured level (docs/eval/OFFSCRIPT.md); the targets of zero wrong
     # actions and 90% held-out are reported there as not yet met.
     assert numbers["wrong_actions"] <= 3  # type: ignore[operator]
-    assert numbers["heldout_accuracy"] >= 0.78  # type: ignore[operator]
+    assert numbers["heldout_accuracy"] >= 0.80  # type: ignore[operator]
     assert numbers["out_of_scope_safe"] >= 0.9 * numbers["out_of_scope"]  # type: ignore[operator]
 
 

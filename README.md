@@ -14,8 +14,34 @@ National Food Security Act. Families arrive early, wait for hours and are often 
 | **Demo video** | https://youtu.be/NtjL8DGQeFY |
 | **Pitch deck** | [docs/Ration-Bolo-Deck.pdf](docs/Ration-Bolo-Deck.pdf) (jury deck, built by `make deck` from computed numbers) · [3-minute pitch](docs/PITCH.md) · [jury Q&A prep](docs/QA_PREP.md) · [finale playbook](docs/FINALE.md) |
 
-Built for the Scaler × Wispr Flow "Build for Bharat" hackathon, Round 2 (theme: public
-infrastructure and civic services). Everything you see is fictional **demo data**.
+Built for the Scaler × Wispr Flow "Build for Bharat" hackathon, Round 2 and the Round 3
+finale (theme: public infrastructure and civic services). Everything you see is fictional
+**demo data**.
+
+## Round 3 finale: what is new, and how to try it in two minutes
+
+1. **Hands-free voice.** Start a call, press the mic once and keep talking: after each reply
+   the simulator listens again. Press the mic while a reply plays to cut it short (barge-in).
+2. **Speak the way you normally would.** English, Hindi, Telugu, Urdu and mixes ("Rice vachinda, kitne log
+   hain?") are understood by rules from the state pack. When unsure, it asks again with two
+   short spoken examples and never acts on a guess. Change or cancel a slot ("time
+   maarchandi", "cancel my slot"), ask for a person, or ask what NFSA gives you.
+3. **Never a wrong action.** Every booking, cancellation, complaint and dealer update is read
+   back and saved only after a spoken yes, including the dealer's voice updates ("Biyyam
+   vachindi 500 kilolu", "Machine down", "Next", "Entha mandi?").
+4. **See how it decides.** Open **How it decides** (`/how-it-decides`, linked from every page):
+   your last call turn by turn, the rule that decided each answer, the fallback ladder with
+   live provider status, data freshness, and measured numbers: off-script accuracy, held-out
+   accuracy, wrong actions, load-test p95 and test counts, computed by `make numbers`, misses
+   included.
+5. **Built for a room of mentors.** Each browser gets its own demo copy (no one sees anyone
+   else's bookings), providers that fail are skipped by circuit breakers, and new callers
+   **Ravi** (English) and **Imran** (Hindi, a shop with no partner) join Lakshmi, Salma and Ramu.
+   A first-visit guide and try-it tasks work on a 360 px phone screen.
+
+Measured results are in [docs/eval/OFFSCRIPT.md](docs/eval/OFFSCRIPT.md) and
+[docs/eval/LOADTEST.md](docs/eval/LOADTEST.md); the mentor demo script and live-link runbook
+are in [docs/FINALE.md](docs/FINALE.md).
 
 ## Try the live demo
 
@@ -40,8 +66,9 @@ Open the live demo in Chrome; it starts on the **call simulator**. No login is n
 8. Open **How it decides** (`/how-it-decides`): your last call turn by turn (what was heard, the intent, the data read, the rule that decided, the reply and its timing), the fallback ladder with live provider status, the rules in plain words, data freshness and the build's computed numbers.
 
 On the live demo, speech is heard and replies are spoken by **Sarvam AI**. The demo shops
-are open 8:00–12:00 and 16:00–22:00 IST; outside those hours the app says the shop is
-closed and when it opens. Every new call starts fresh, and "machine down" switches back
+keep the pilot hours (8:00–12:00 and 16:00–20:00 IST, the evening close set by
+`DEMO_EVENING_CLOSE`), or 07:00–23:00 with no break when `DEMO_HOURS=continuous` is set for
+the finale; outside the hours the app says the shop is closed and when it opens. Every new call starts fresh, and "machine down" switches back
 after 10 minutes.
 
 ## Run it locally (no keys needed)
@@ -133,8 +160,31 @@ packs/     state packs (telangana.json, tamil_nadu.json) and schema.json
 tests/     unit tests; tests/e2e/ Playwright flows
 scripts/   check_fresh_clone.sh, build_deck.py, smoke_deploy.sh, smoke_real.py,
            generate_prompts.py, count_loc.py
-docs/      DEPLOY.md, ACCEPTANCE.md, ACCESSIBILITY.md, deck.html, Ration-Bolo-Deck.pdf
+docs/      DEPLOY.md, FINALE.md, ACCEPTANCE.md, ACCESSIBILITY.md, PITCH.md, QA_PREP.md,
+           deck.html, Ration-Bolo-Deck.pdf, jury/ (deck text sources), eval/ (corpus and load results)
 ```
+
+## What Sandeep must provide
+
+Everything else is built and runs with mocks; these need the owner's accounts or people:
+
+- **Keys and accounts:** Wispr Flow API key, Sarvam AI key; Twilio top-up, a voice number, India
+  voice permissions, WhatsApp sandbox and webhook URLs; Railway project, PostgreSQL, variables
+  and domain.
+- **Before the finale (version 4):** on Railway set `DEMO_HOURS=continuous` and
+  `DEMO_EVENING_CLOSE=23:00`; turn on `LLM_FALLBACK=on` only after running
+  `LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` (at most 300
+  requests, logged in `docs/eval/CALL_LOG.md`) shows no extra wrong actions; run
+  `scripts/watch_live.py` during the event (see [docs/FINALE.md](docs/FINALE.md)).
+- **Confirm the market figures marked "to verify"** in the jury deck (price per shop or
+  state, per-family value inputs A1–A3, trips avoided, staff-time saving), then `make deck`.
+- **Native speakers:** check the Telugu, Hindi and English phrases in `packs/telangana.json`,
+  including the version 4 additions (clarifying reply, general answers, cancel and change,
+  dealer read-back) and the part-of-day time phrases.
+- **Telangana facts:** the food grievance helpline and district grievance officer contacts,
+  and the public PDS portal page and format for shop-wise sales in Hyderabad.
+- **Running `scripts/smoke_real.py`** with real keys (never in CI), deleting merged remote
+  branches on GitHub, and the GitHub settings (public repo, direct pushes to `main`).
 
 ## Limits
 

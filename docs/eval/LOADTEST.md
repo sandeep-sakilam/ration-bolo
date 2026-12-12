@@ -7,15 +7,17 @@ mocked speech and messaging providers, so provider time is excluded).
 
 | Requests | Errors | Error rate | p50 reply | p95 reply | Max | Target met |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11218 | 0 | 0.00% | 414 ms | 873 ms | 1581 ms | **no** |
+| 11349 | 0 | 0.00% | 417 ms | 818 ms | 1258 ms | **no** |
 
 Target (F51): zero errors and p95 under 800 ms excluding provider time.
 
 
-**Result:** zero errors in every run; the p95 target is **not met** in the full 3-minute run
-(873 ms against 800 ms). Shorter 20-second runs on the same machine measured 769–901 ms, so the
-number is noisy here. The load generator (30 async clients) runs on the same 4-CPU machine as
-the single-process server, so these figures are pessimistic for the live link. Done so far:
-keyword phrases normalised once, memoised understanding, SQLite `synchronous=NORMAL` in WAL mode,
-a plain ASGI cache middleware (first run: p95 1114 ms). The application code itself takes about
-7 ms per turn; the rest is framework and SQLite overhead under concurrency.
+**Result (F57 final run, 13 Dec 2026):** zero errors; the p95 target is **not met** in the full
+3-minute run (818 ms against 800 ms; the F51 run measured 873 ms). The load generator (30 async
+clients) runs on the same 4-CPU machine as the single-process server, so these figures are
+pessimistic for the live link. A profile of one conversation shows about 10 ms of application
+time per turn, mostly SQLite reads and writes (including the F53 decision trace); the rest is
+queueing in one process. Running more server processes would duplicate the in-process reminder
+scheduler (reminders sent twice), so it was not done for the finale. Done so far: keyword phrases
+normalised once, memoised understanding, SQLite `synchronous=NORMAL` in WAL mode, a plain ASGI
+cache middleware (first run: p95 1114 ms).
