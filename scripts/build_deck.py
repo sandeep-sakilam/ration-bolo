@@ -1,8 +1,9 @@
 """Print docs/deck.html to docs/Ration-Bolo-Deck.pdf with Playwright's Chromium.
 
-The deck is real text (judges read the text, not images). Numbers such as the test
-count are computed here at build time, never typed by hand. The build fails if the PDF
-is over 30 pages or 10 MB (Round 2 limits).
+The deck is real text (judges read the text, not images). Numbers are computed at build
+time, never typed by hand: test counts, corpus and load-test results come from
+app/numbers.json (`make numbers`, F53), the rest from the code. The build fails if the
+PDF has 20 slides or more, is over 10 MB, or if any slide's text overflows (F55).
 
 Usage: python scripts/build_deck.py [--video URL] [--live URL]
 """
@@ -10,6 +11,7 @@ Usage: python scripts/build_deck.py [--video URL] [--live URL]
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -22,31 +24,86 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "docs" / "deck.html"
 TARGET = ROOT / "docs" / "Ration-Bolo-Deck.pdf"
 FALLBACK_CHROMIUM = "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"
-MAX_PAGES = 30
+MAX_PAGES = 19  # under 20 slides (F55)
+NUMBERS = ROOT / "app" / "numbers.json"
+LIVE_URL = "https://ration-bolo-production.up.railway.app"
+VIDEO_URL = "https://youtu.be/NtjL8DGQeFY"
 MAX_BYTES = 10 * 1024 * 1024
 VIDEO_PLACEHOLDER = "[YouTube link — add before submitting]"
 LIVE_PLACEHOLDER = "[Railway URL — add before submitting]"
 
 
-def _collected(path: str) -> int:
-    out = subprocess.run(
-        [sys.executable, "-m", "pytest", path, "--collect-only", "-q", "-o", "addopts="],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    count = sum(1 for line in out.stdout.splitlines() if "::" in line)
-    if count == 0:
-        raise SystemExit(
-            f"could not count tests in {path}:\n{out.stdout[-500:]}{out.stderr[-500:]}"
+def _pct(v: float) -> str:
+    return f"{100 * v:.1f}%"
+
+
+def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
+    """Deck values from app/numbers.json, written as [[NAME]] in the deck source."""
+    o, lt = n["offscript"], n["loadtest"]
+    fb = o.get("with_fallback")
+    base = json.loads((ROOT / "docs" / "eval" / "offscript_baseline.json").read_text("utf-8"))
+    names = {"en": "English", "hi": "Hindi", "te": "Telugu", "ur": "Urdu", "hard": "hard cases"}
+    by_lang = " · ".join(f"{names.get(k, k)} {_pct(v)}" for k, v in o["by_language"].items())
+    if fb:
+        fallback = (
+            f"{_pct(fb['accuracy'])} with it (held-out {_pct(fb['heldout_accuracy'])}, "
+            f"{fb['wrong_actions']} wrong actions), used on {_pct(fb['fallback_share'])} "
+            f"of turns, added p95 {fb['p95_ms']} ms, {n['paid_requests']} paid requests"
         )
-    return count
+        status = "evaluated on the corpus with the real provider; LLM_FALLBACK=on turns it on"
+    else:
+        fallback = (f"not run in this build: no API key in the build session, so "
+                    f"{n['paid_requests']} paid requests were made")  # fmt: skip
+        status = "built and tested with a mock; not yet evaluated with the real provider"
+    return {
+        "CORPUS_SIZE": str(o["utterances"]),
+        "CORPUS_IN_SCOPE": str(o["in_scope"]),
+        "CORPUS_ACCURACY": _pct(o["accuracy"]),
+        "HELDOUT_ACCURACY": _pct(o["heldout_accuracy"]),
+        "HELDOUT_MET": "met" if o["heldout_accuracy"] >= 0.9 else "not met yet",
+        "WRONG_ACTIONS": str(o["wrong_actions"]),
+        "BASELINE_ACCURACY": f"{_pct(base['accuracy'])} with {base['wrong_actions']} wrong actions",
+        "BY_LANGUAGE": by_lang,
+        "FALLBACK_RESULT": fallback,
+        "FALLBACK_STATUS": status,
+        "LOADTEST_P95": f"{lt['p95_ms']} ms",
+        "LOADTEST_ERRORS": str(lt["errors"]),
+        "LOADTEST_MET": "met" if lt["target_met"] else "not met yet",
+    }
+
+
+def fill_measured(html: str, values: dict[str, str]) -> str:
+    for key, value in values.items():
+        html = html.replace("[[" + key + "]]", value)
+    left = re.findall(r"\[\[[A-Z0-9_]+\]\]", html)
+    if left:
+        raise SystemExit(f"unfilled measured values: {sorted(set(left))}")
+    return html
+
+
+TEXTS = {"PITCH.md": "PITCH.md.in", "QA_PREP.md": "QA_PREP.md.in"}
+USED = ROOT / "docs" / "jury" / "deck_values.json"  # what the PDF was built with
+VOLATILE = ("COMMIT", "APP_LINES")  # change with every commit; not checked for staleness
+
+
+def jury_text(source: str, values: dict[str, str], numbers: dict[str, str]) -> str:
+    text = (ROOT / "docs" / "jury" / source).read_text("utf-8")
+    return fill_measured(render(text, values, None, None), numbers)
+
+
+def write_texts(values: dict[str, str], numbers: dict[str, str]) -> None:
+    """docs/PITCH.md and docs/QA_PREP.md from docs/jury/*.md.in, with the same numbers,
+    and the values the PDF used (a test checks they match app/numbers.json)."""
+    for target, source in TEXTS.items():
+        (ROOT / "docs" / target).write_text(jury_text(source, values, numbers), "utf-8")
+    used = {k: v for k, v in {**values, **numbers}.items() if k not in VOLATILE}
+    USED.write_text(json.dumps(used, indent=1, ensure_ascii=False) + "\n", "utf-8")
 
 
 def stats() -> dict[str, str]:
-    unit = _collected("tests") - _collected("tests/e2e")
-    e2e = _collected("tests/e2e")
+    n = json.loads(NUMBERS.read_text("utf-8"))
+    unit = n["unit_tests"]["passed"]
+    e2e = n["browser_tests"]["passed"]
     loc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "count_loc.py")],
         cwd=ROOT,
@@ -118,7 +175,11 @@ def main() -> int:
     if args.video and not re.match(r"^https://(www\.)?(youtube\.com|youtu\.be)/", args.video):
         raise SystemExit("--video must be a YouTube link (Vimeo and Drive are rejected)")
     values = stats()
-    html = render(SOURCE.read_text(encoding="utf-8"), values, args.video, args.live)
+    html = render(SOURCE.read_text(encoding="utf-8"), values, args.video or VIDEO_URL,
+                  args.live or LIVE_URL)  # fmt: skip
+    numbers = measured(json.loads(NUMBERS.read_text("utf-8")))
+    html = fill_measured(html, numbers)
+    write_texts(values, numbers)
     with tempfile.TemporaryDirectory() as tmp:
         page_file = Path(tmp) / "deck.html"
         page_file.write_text(html, encoding="utf-8")
@@ -129,6 +190,12 @@ def main() -> int:
                 browser = p.chromium.launch(executable_path=FALLBACK_CHROMIUM)
             page = browser.new_page()
             page.goto(page_file.as_uri())
+            over = page.evaluate(
+                "[...document.querySelectorAll('.slide')].map((s, i) => "
+                "[i + 1, s.scrollHeight - s.clientHeight]).filter(([, d]) => d > 1)"
+            )
+            if over:
+                raise SystemExit(f"slide text overflows (slide, pixels): {over}")
             page.pdf(
                 path=str(TARGET),
                 width="13.333in",
@@ -142,10 +209,6 @@ def main() -> int:
         f"wrote {TARGET.relative_to(ROOT)}: {pages} pages, {size / 1024:.0f} KB "
         f"(limits {MAX_PAGES} pages, 10 MB) · {values}"
     )
-    if not args.video or not args.live:
-        print(
-            "note: video/live placeholders kept; rebuild with --video and --live before submitting"
-        )
     return 0
 
 
