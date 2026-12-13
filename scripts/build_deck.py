@@ -24,7 +24,15 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "docs" / "deck.html"
 TARGET = ROOT / "docs" / "Ration-Bolo-Deck.pdf"
 FALLBACK_CHROMIUM = "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"
-MAX_PAGES = 19  # under 20 slides (F55)
+MAX_PAGES = 14  # organisers' finale rule: at most 14 slides (PDF and PowerPoint)
+# Market inputs for the adoption estimate: SPEC.md figures and the Round 1 pilot target.
+MARKET = {
+    "hyderabad_shops": 650,  # SPEC.md: ~650 shops in Hyderabad
+    "cards_low": 650_000,  # SPEC.md: 6.5–8.4 lakh ration cards
+    "cards_high": 840_000,
+    "ward_shops": 10,  # go-to-market: one ward of 10 shops
+    "booking_share": 0.30,  # Round 1 pilot target: 30% booking adoption by month 3
+}
 NUMBERS = ROOT / "app" / "numbers.json"
 LIVE_URL = "https://ration-bolo-production.up.railway.app"
 VIDEO_URL = "https://youtu.be/NtjL8DGQeFY"
@@ -62,6 +70,23 @@ def targets_status(o: dict, fb: dict | None = None) -> str:  # type: ignore[type
     return (
         met + text if met else text[0].upper() + text[1:]
     ) + "; we report that rather than hide it."
+
+
+def _hundreds(v: float) -> str:
+    return f"{round(v / 100) * 100:,}"
+
+
+def adoption() -> dict[str, str]:
+    """The ward adoption estimate, computed from MARKET (assumptions marked "to verify")."""
+    m = MARKET
+    per_shop = (m["cards_low"] / m["hyderabad_shops"], m["cards_high"] / m["hyderabad_shops"])
+    ward = tuple(c * m["ward_shops"] for c in per_shop)
+    booking = tuple(c * m["booking_share"] for c in ward)
+    return {
+        "CARDS_PER_SHOP": "–".join(_hundreds(v) for v in per_shop),
+        "WARD_CARDS": "–".join(_hundreds(v) for v in ward),
+        "WARD_BOOKING": "–".join(_hundreds(v) for v in booking),
+    }
 
 
 def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
@@ -103,10 +128,16 @@ def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
         "BASELINE_ACCURACY": f"{_pct(base['accuracy'])} with {base['wrong_actions']} wrong actions",
         "BY_LANGUAGE": by_lang,
         "FALLBACK_RESULT": fallback,
+        "FALLBACK_SHORT": (
+            f"held-out {_pct(fb['heldout_accuracy'])}, {fb['wrong_actions']} wrong actions"
+            if fb
+            else "not yet evaluated"
+        ),
         "FALLBACK_STATUS": status,
         "LOADTEST_P95": f"{lt['p95_ms']} ms",
         "LOADTEST_ERRORS": str(lt["errors"]),
         "LOADTEST_MET": "met" if lt["target_met"] else "not met yet",
+        **adoption(),
     }
 
 
@@ -205,6 +236,16 @@ def render(html: str, values: dict[str, str], video: str | None, live: str | Non
     return html
 
 
+def final_html(
+    video: str | None = None, live: str | None = None
+) -> tuple[str, dict[str, str], dict[str, str]]:
+    """The deck with every number filled in: the one source for the PDF and the PowerPoint."""
+    values = stats()
+    html = render(SOURCE.read_text(encoding="utf-8"), values, video or VIDEO_URL, live or LIVE_URL)
+    numbers = measured(json.loads(NUMBERS.read_text("utf-8")))
+    return fill_measured(html, numbers), values, numbers
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--video", help="YouTube link (public or unlisted)")
@@ -212,11 +253,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.video and not re.match(r"^https://(www\.)?(youtube\.com|youtu\.be)/", args.video):
         raise SystemExit("--video must be a YouTube link (Vimeo and Drive are rejected)")
-    values = stats()
-    html = render(SOURCE.read_text(encoding="utf-8"), values, args.video or VIDEO_URL,
-                  args.live or LIVE_URL)  # fmt: skip
-    numbers = measured(json.loads(NUMBERS.read_text("utf-8")))
-    html = fill_measured(html, numbers)
+    html, values, numbers = final_html(args.video, args.live)
     write_texts(values, numbers)
     with tempfile.TemporaryDirectory() as tmp:
         page_file = Path(tmp) / "deck.html"
