@@ -16,6 +16,15 @@ from app.config import Settings
 from app.db import Base, init_db, make_engine, make_sessionmaker
 from app.main import create_app
 
+# Tests always use mocks: real keys in the shell (a deploy or evaluation session) must never
+# reach a test, so they are removed before any app code reads the settings.
+REAL_KEYS = (
+    "WISPR_API_KEY", "SARVAM_API_KEY", "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN",
+    "EXOTEL_SID", "EXOTEL_API_KEY", "EXOTEL_API_TOKEN", "LLM_FALLBACK",
+)  # fmt: skip
+for _key in REAL_KEYS:
+    os.environ.pop(_key, None)
+
 # 27 Nov 2026, 11:00 IST: a weekday morning inside the first session.
 FIXED_NOW = datetime(2026, 11, 27, 5, 30)
 

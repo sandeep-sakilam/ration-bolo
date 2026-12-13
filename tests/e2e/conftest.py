@@ -15,6 +15,8 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Browser, Page, sync_playwright
 
+from tests.conftest import REAL_KEYS
+
 ROOT = Path(__file__).resolve().parents[2]
 FALLBACK_CHROMIUM = "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"
 
@@ -40,7 +42,7 @@ def server(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
         .replace(hour=5, minute=30, second=0, microsecond=0)
         .isoformat(),
     }
-    for key in ("WISPR_API_KEY", "SARVAM_API_KEY", "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN"):
+    for key in REAL_KEYS:
         env.pop(key, None)
     proc = subprocess.Popen(
         [
