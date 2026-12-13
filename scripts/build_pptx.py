@@ -51,10 +51,10 @@ W, H = Inches(13.333), Inches(7.5)
 LEFT, RIGHT, TOP, BOTTOM = Inches(0.8), Inches(0.8), Inches(0.6), Inches(0.7)
 CONTENT_W = W - LEFT - RIGHT
 LINE = 1.2  # exact line spacing, as a multiple of the font size
-# Boxes are sized as if lines were 1.45x the font size and 5% narrower, so a viewer that
+# Boxes are sized as if lines were 1.6x the font size and 5% narrower, so a viewer that
 # ignores exact spacing or wraps a word earlier (PowerPoint for the web, Keynote, Google
 # Slides) still keeps the text inside its box.
-LAYOUT_LINE = 1.45
+LAYOUT_LINE = 1.6
 LAYOUT_WIDTH = 0.95
 BULLET_INDENT = Inches(0.32)
 BOX_PAD_X, BOX_PAD_Y = Inches(0.22), Inches(0.15)
