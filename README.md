@@ -172,9 +172,10 @@ Everything else is built and runs with mocks; these need the owner's accounts or
   voice permissions, WhatsApp sandbox and webhook URLs; Railway project, PostgreSQL, variables
   and domain.
 - **Before the finale (version 4):** on Railway set `DEMO_HOURS=continuous` and
-  `DEMO_EVENING_CLOSE=23:00`; turn on `LLM_FALLBACK=on` only after running
-  `LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` (at most 300
-  requests, logged in `docs/eval/CALL_LOG.md`) shows no extra wrong actions; run
+  `DEMO_EVENING_CLOSE=23:00`; set `LLM_FALLBACK=on` (evaluated with the real provider:
+  held-out 90.1%, 0 wrong actions; re-run
+  `LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` after a rule
+  change, at most 300 requests, logged in `docs/eval/CALL_LOG.md`); run
   `scripts/watch_live.py` during the event (see [docs/FINALE.md](docs/FINALE.md)).
 - **Confirm the market figures marked "to verify"** in the jury deck (price per shop or
   state, per-family value inputs A1–A3, trips avoided, staff-time saving), then `make deck`.

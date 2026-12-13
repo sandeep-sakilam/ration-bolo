@@ -1,0 +1,1 @@
+{"adapter": "sarvam", "requests": 81, "failures": 0, "date": "2026-12-13", "accuracy": 0.9593, "heldout_accuracy": 0.901, "wrong_actions": 0, "by_lang": {"en": 0.975, "hi": 0.9593, "te": 0.9837, "ur": 0.9756, "hard": 0.8929}, "fallback_share": 0.1434, "resolved_share": 0.0472, "median_ms": 363, "p95_ms": 381}

@@ -43,7 +43,7 @@ Who it is for, in one line: the NFSA cardholder who cannot read an app but can a
 >
 > On 572 off-script sentences in five language mixes: 93.7% understood,
 > 83.2% on a held-out set, 0 wrong actions, and every action
-> still waits for a spoken yes. We are short of our 90% held-out target, and the page says so. If a speech provider
+> still waits for a spoken yes. With the language-model fallback, held-out reaches 90.1%. If a speech provider
 > fails, the next takes over in the same turn. Under load, p95 is 818 ms.
 > 403 tests and 41 acceptance checks run on every change.
 

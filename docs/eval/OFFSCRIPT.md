@@ -9,23 +9,24 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 | Run | In-scope accuracy | Held-out accuracy | Wrong actions | Out-of-scope handled safely | Turns needing fallback |
 | --- | --- | --- | --- | --- | --- |
 | Before the F49 fixes (same corpus, baseline) | 49.9% | 50.5% | 44 | – | – |
-| Rules only | 93.7% (460/491) | 83.2% | 0 | 78/81 | 0.0% |
+| Rules only | 93.7% (460/491) | 83.2% | 0 | 78/81 | – |
+| Rules + language-model fallback (last real run, 2026-12-13, rules as they were then) | 95.9% | 90.1% | 0 | – | 14.3% |
 
 **Targets (F49):** at least 90% in-scope accuracy overall and 85% in each language (met); zero wrong actions on the whole corpus (met) and the held-out set at the same level as the whole corpus (**not met**: see the failures list). A *wrong action* here means the rules picked an action intent (book, complaint, cancel, report, check-in) the caller did not mean. In the live dialogue every action is still read back and saved only after a spoken yes, so a wrong guess asks a wrong question but cannot save anything on its own.
 
 **Held-out honesty (finale fix):** two of the three wrong actions left after F57 were held-out items (a request to change a slot, and "I have come for my slot"). The fix request named those patterns, so they were fixed by general rules (a change word next to a booking word goes to the change flow; an arrival said in the first person is a check-in; an action that ties with a question on the same words is not proposed). The phrases the request named ("aa gayi hoon", "slot change") were added as general vocabulary; the held-out sentences were not copied into the tests, which use new phrasings. For those two patterns the held-out figure is no longer fully unseen.
 
-**Language-model fallback: not part of this run** (rules only, no network). To add the fallback column, run `LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` (at most 300 requests; each run is appended to `docs/eval/CALL_LOG.md`).
+Fallback adapter: **sarvam** (81 real requests, 0 failed or timed out). Sent to the model: 14.3% of turns; answered with a valid intent: 4.7% of turns. Added latency on turns sent to it: median 363 ms, p95 381 ms. With the fallback, the 90% held-out target is met (90.1%) and wrong actions are 0. Last real run: 2026-12-13, with the rules as they were then.
 
-## Accuracy per language (rules only)
+## Accuracy per language
 
-| Language | Accuracy |
-| --- | --- |
-| English | 95.0% |
-| Hard cases | 88.1% |
-| Hindi / Hinglish | 94.3% |
-| Telugu / Tenglish | 94.3% |
-| Urdu-flavoured Hindi | 97.6% |
+| Language | Rules only | Rules + fallback |
+| --- | --- | --- |
+| English | 95.0% | 97.5% |
+| Hard cases | 88.1% | 89.3% |
+| Hindi / Hinglish | 94.3% | 95.9% |
+| Telugu / Tenglish | 94.3% | 98.4% |
+| Urdu-flavoured Hindi | 97.6% | 97.6% |
 
 ## Accuracy per expected intent (rules only)
 

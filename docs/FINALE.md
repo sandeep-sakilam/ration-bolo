@@ -48,12 +48,12 @@ examples and does nothing else. That is the design: say so and let them rephrase
 | `DEMO_HOURS` | `continuous` | Demo shops open from 07:00 without a midday break, so mentors hear the open-shop flow at any hour |
 | `DEMO_EVENING_CLOSE` | `23:00` (it is `22:00` today) | Closing time in both modes; with `continuous` the shops are open 07:00–23:00 IST |
 | `SARVAM_API_KEY` | already set | Server speech-to-text backup and the Sarvam reply voice |
-| `LLM_FALLBACK` | leave **unset (off)** unless you have run the evaluation below | The language-model fallback has only been tested with a mock in the build; turn it on only after `scripts/offscript.py --fallback` shows no extra wrong actions |
-| `LLM_CALL_BUDGET` | `300` (default) | Upper limit on language-model requests per server process |
+| `LLM_FALLBACK` | `on` | Evaluated with the real provider on 13 Dec 2026 (`docs/eval/OFFSCRIPT.md`): held-out 83.2% → 90.1%, wrong actions stay 0, used on about 14% of turns, adds about 0.4 s on those turns. It only maps unclear words to one intent from the closed list; code still decides, and every action is still read back and saved only after a yes |
+| `LLM_CALL_BUDGET` | `300` (default) | Upper limit on language-model requests per server process; when it is spent, unclear phrases get the clarifying reply with two examples, as before |
 | `DEALER_PIN`, `ADMIN_PIN` | **unset** | No login wall on the live link |
 
-Optional, before switching `LLM_FALLBACK=on`, run the evaluation once on your own machine
-(at most 300 requests; each run is appended to `docs/eval/CALL_LOG.md`):
+To check after a rule change, run the evaluation again (at most 300 requests; each run is
+appended to `docs/eval/CALL_LOG.md`) and keep `LLM_FALLBACK=on` only if wrong actions stay 0:
 
 ```bash
 LLM_FALLBACK=on SARVAM_API_KEY=<your key> python scripts/offscript.py --fallback
