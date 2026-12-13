@@ -37,6 +37,22 @@ def _pct(v: float) -> str:
     return f"{100 * v:.1f}%"
 
 
+def targets_status(o: dict) -> str:  # type: ignore[type-arg]
+    """Which of the held-out and wrong-action targets are met, said plainly."""
+    missed = []
+    if o["heldout_accuracy"] < 0.9:
+        missed.append("the 90% held-out target is not met yet")
+    if o["wrong_actions"]:
+        missed.append("the zero-wrong-action target is not met yet")
+    if not missed:
+        return "Both the 90% held-out and the zero-wrong-action targets are met."
+    met = "" if o["wrong_actions"] else "The zero-wrong-action target is met; "
+    text = "; ".join(missed)
+    return (
+        met + text if met else text[0].upper() + text[1:]
+    ) + "; we report that rather than hide it."
+
+
 def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
     """Deck values from app/numbers.json, written as [[NAME]] in the deck source."""
     o, lt = n["offscript"], n["loadtest"]
@@ -52,8 +68,7 @@ def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
         )
         status = "evaluated on the corpus with the real provider; LLM_FALLBACK=on turns it on"
     else:
-        fallback = (f"not run in this build: no API key in the build session, so "
-                    f"{n['paid_requests']} paid requests were made")  # fmt: skip
+        fallback = "not yet evaluated with the real provider"
         status = "built and tested with a mock; not yet evaluated with the real provider"
     return {
         "CORPUS_SIZE": str(o["utterances"]),
@@ -62,6 +77,7 @@ def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
         "HELDOUT_ACCURACY": _pct(o["heldout_accuracy"]),
         "HELDOUT_MET": "met" if o["heldout_accuracy"] >= 0.9 else "not met yet",
         "WRONG_ACTIONS": str(o["wrong_actions"]),
+        "TARGETS_STATUS": targets_status(o),
         "BASELINE_ACCURACY": f"{_pct(base['accuracy'])} with {base['wrong_actions']} wrong actions",
         "BY_LANGUAGE": by_lang,
         "FALLBACK_RESULT": fallback,

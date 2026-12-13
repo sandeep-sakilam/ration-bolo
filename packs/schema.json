@@ -442,6 +442,36 @@
           "type": "string"
         }
       }
+    },
+    "booking_words": {
+      "type": "object",
+      "description": "Words for a booking or slot; with a change word they ask to move a booking (version 4 finale)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "ambiguous_statements": {
+      "type": "object",
+      "description": "Phrases that sound the same asked or told (\"aa gaya hai\"): alone they are answered as a question, never a report (version 4 finale)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "statement_markers": {
+      "type": "object",
+      "description": "Words that mark a statement (\"abhi\", \"just now\"), so an ambiguous phrase stays a report (version 4 finale)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
     }
   }
 }

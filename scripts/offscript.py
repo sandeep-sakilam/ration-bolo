@@ -104,6 +104,10 @@ def evaluate(fallback: Any = None) -> list[Result]:
     return results
 
 
+def met(ok: bool) -> str:
+    return "met" if ok else "**not met**"
+
+
 def pct(a: int, b: int) -> str:
     return f"{100 * a / b:.1f}%" if b else "–"
 
@@ -159,11 +163,23 @@ def report(results: list[Result], fallback_results: list[Result] | None, note: s
     lines += [
         "",
         "**Targets (F49):** at least 90% in-scope accuracy overall and 85% in each language "
-        "(met: see below); zero wrong actions on the whole corpus and the held-out set at the same "
-        "level (**not yet met**: see the failures list). A *wrong action* here means the rules "
+        f"({met(s['accuracy'] >= 0.9 and min(s['by_lang'].values()) >= 0.85)}); zero wrong "
+        f"actions on the whole corpus ({met(s['wrong_actions'] == 0)}) and the held-out set at "
+        f"the same level as the whole corpus ({met(s['heldout_accuracy'] >= s['accuracy'])}: "
+        "see the failures list). A *wrong action* here means the rules "
         "picked an action intent (book, complaint, cancel, report, check-in) the caller did not "
         "mean. In the live dialogue every action is still read back and saved only after a "
         "spoken yes, so a wrong guess asks a wrong question but cannot save anything on its own.",
+        "",
+        "**Held-out honesty (finale fix):** two of the three wrong actions left after F57 were "
+        'held-out items (a request to change a slot, and "I have come for my slot"). The fix '
+        "request named those patterns, so they were fixed by general rules (a change word next "
+        "to a booking word goes to the change flow; an arrival said in the first person is a "
+        "check-in; an action that ties with a question on the same words is not proposed). "
+        'The phrases the request named ("aa gayi hoon", "slot change") were added '
+        "as general vocabulary; the held-out sentences were not copied into the tests, which "
+        "use new phrasings. For those two patterns the held-out figure is no longer fully "
+        "unseen.",
         "",
         note,
         "",
@@ -244,8 +260,8 @@ def main() -> int:
     args = ap.parse_args()
     results = evaluate()
     note = (
-        "**Language-model fallback: not run in this build** (no `SARVAM_API_KEY` in the build "
-        "session, so no real requests were made). To add the fallback column, run "
+        "**Language-model fallback: not part of this run** (rules only, no network). To add "
+        "the fallback column, run "
         "`LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` "
         "(at most 300 requests; each run is appended to `docs/eval/CALL_LOG.md`)."
     )
