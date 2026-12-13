@@ -82,10 +82,21 @@ def adoption() -> dict[str, str]:
     per_shop = (m["cards_low"] / m["hyderabad_shops"], m["cards_high"] / m["hyderabad_shops"])
     ward = tuple(c * m["ward_shops"] for c in per_shop)
     booking = tuple(c * m["booking_share"] for c in ward)
+
+    def share(cards: tuple[float, float], p: float) -> str:
+        return "–".join(_hundreds(c * p) for c in cards)
+
+    city = (m["cards_low"], m["cards_high"])
     return {
         "CARDS_PER_SHOP": "–".join(_hundreds(v) for v in per_shop),
         "WARD_CARDS": "–".join(_hundreds(v) for v in ward),
         "WARD_BOOKING": "–".join(_hundreds(v) for v in booking),
+        # Scenarios by month 3: cautious 10%, likely 20%, pilot target 30% (to verify).
+        "WARD_LOW": share(ward, 0.10),
+        "WARD_BASE": share(ward, 0.20),
+        "WARD_HIGH": share(ward, 0.30),
+        # Year 1 in Hyderabad at a cautious 10% of cards (to verify).
+        "CITY_YEAR1": share(city, 0.10),
     }
 
 
