@@ -706,7 +706,11 @@
     "వచ్చేశాను",
     "line lo unnanu",
     "shop bayata",
-    "లైన్ లో ఉన్నాను"
+    "లైన్ లో ఉన్నాను",
+    "vachanu",
+    "vachaanu",
+    "vacchanu",
+    "వచ్చాను"
    ],
    "hi": [
     "dukaan par hoon",
@@ -723,7 +727,14 @@
     "लाइन में हूं",
     "pahunch chuka",
     "pahunch chuki",
-    "pahunch gaye"
+    "pahunch gaye",
+    "aa gaya hoon",
+    "aa gayi hoon",
+    "aa gaye hain",
+    "aa gaya hu",
+    "aa gayi hu",
+    "आ गया हूं",
+    "आ गई हूं"
    ],
    "en": [
     "at the shop",
@@ -739,14 +750,22 @@
     "i am in the line",
     "standing in line",
     "outside shop",
-    "i am near the shop"
+    "i am near the shop",
+    "i have come",
+    "ive come",
+    "i came for",
+    "come for my slot",
+    "here for my slot"
    ],
    "ur": [
     "pahunch gaya",
     "maujood hoon",
     "dukaan ke bahar hoon",
     "pahunch chuka",
-    "pahunch chuki"
+    "pahunch chuki",
+    "aa gaya hoon",
+    "aa gayi hoon",
+    "aa gaye hain"
    ]
   },
   "nearby_yes": {
@@ -2925,5 +2944,97 @@
   "kg_per_person": 5,
   "antyodaya_kg_per_family": 35,
   "basis": "National Food Security Act, 2013, Section 3 and Schedule I"
+ },
+ "booking_words": {
+  "en": [
+   "slot",
+   "booking",
+   "time",
+   "timing",
+   "appointment",
+   "token"
+  ],
+  "hi": [
+   "slot",
+   "booking",
+   "time",
+   "waqt",
+   "samay",
+   "token",
+   "बुकिंग",
+   "समय",
+   "टाइम",
+   "स्लॉट"
+  ],
+  "te": [
+   "slot",
+   "booking",
+   "time",
+   "టైం",
+   "టైమ్",
+   "స్లాట్",
+   "బుకింగ్"
+  ],
+  "ur": [
+   "slot",
+   "booking",
+   "waqt",
+   "time"
+  ]
+ },
+ "ambiguous_statements": {
+  "hi": [
+   "aa gaya hai",
+   "aa gayi hai",
+   "aaya hai",
+   "aa gaya",
+   "आ गया है",
+   "आया है"
+  ],
+  "ur": [
+   "aa gaya hai",
+   "aaya hai",
+   "aa gaya"
+  ],
+  "en": [
+   "is there",
+   "are there"
+  ]
+ },
+ "statement_markers": {
+  "en": [
+   "just",
+   "now",
+   "today",
+   "saw",
+   "seen",
+   "lorry",
+   "unloading"
+  ],
+  "hi": [
+   "abhi",
+   "अभी",
+   "aaj",
+   "आज",
+   "dekha",
+   "dekhi",
+   "lorry",
+   "truck"
+  ],
+  "te": [
+   "ippude",
+   "ippudu",
+   "ivala",
+   "ఇప్పుడే",
+   "ఈరోజు",
+   "chusanu",
+   "lorry"
+  ],
+  "ur": [
+   "abhi",
+   "aaj",
+   "dekha",
+   "lorry"
+  ]
  }
 }

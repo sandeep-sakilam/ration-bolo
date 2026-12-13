@@ -41,11 +41,11 @@ Who it is for, in one line: the NFSA cardholder who cannot read an app but can a
 > one booking per card a month, a read-back and a spoken yes before anything is saved. An
 > optional language model may only pick one intent from a closed list; code decides.
 >
-> On 572 off-script sentences in five language mixes: 93.3% understood,
-> 80.2% on a held-out set, 3 wrong actions, each still stopped by the
-> spoken yes. We are short of our 90% held-out target, and the page says so. If a speech provider
+> On 572 off-script sentences in five language mixes: 93.7% understood,
+> 83.2% on a held-out set, 0 wrong actions, and every action
+> still waits for a spoken yes. We are short of our 90% held-out target, and the page says so. If a speech provider
 > fails, the next takes over in the same turn. Under load, p95 is 818 ms.
-> 378 tests and 41 acceptance checks run on every change.
+> 403 tests and 41 acceptance checks run on every change.
 
 ## 2:20–3:00 · Risks and how we handle them (jury criterion 4)
 

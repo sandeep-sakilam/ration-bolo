@@ -32,10 +32,10 @@ def test_check34_accuracy_targets(numbers: dict[str, object]) -> None:
 
 
 def test_check34_no_regression_on_safety_and_heldout(numbers: dict[str, object]) -> None:
-    # Ratchet at the measured level (docs/eval/OFFSCRIPT.md); the targets of zero wrong
-    # actions and 90% held-out are reported there as not yet met.
-    assert numbers["wrong_actions"] <= 3  # type: ignore[operator]
-    assert numbers["heldout_accuracy"] >= 0.80  # type: ignore[operator]
+    # Zero wrong actions on the whole corpus (met in the finale fix); held-out ratchet at
+    # the measured level (docs/eval/OFFSCRIPT.md), the 90% target is reported as not met.
+    assert numbers["wrong_actions"] == 0
+    assert numbers["heldout_accuracy"] >= 0.83  # type: ignore[operator]
     assert numbers["out_of_scope_safe"] >= 0.9 * numbers["out_of_scope"]  # type: ignore[operator]
 
 

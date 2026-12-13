@@ -47,6 +47,15 @@ ACTION_INTENTS = frozenset(
      "report_machine_down", "report_queue", "checkin", "dealer_stock_out", "dealer_stock_in",
      "dealer_machine_down", "dealer_machine_up"}
 )  # fmt: skip
+# Questions answered from data, never saved. When one of these ties with an action, the
+# question is answered and the action is not proposed (version 4 finale).
+QUESTION_INTENTS = frozenset(
+    {"stock", "queue", "info_about", "info_nfsa", "info_card", "info_complain"}
+)
+# Words that ask for a booking to move ("slot change", "time badalna", "time maarchandi"):
+# the change flow reads back the cancel first, never a second booking (version 4 finale).
+CHANGE_STEMS = ("chang", "resched", "shift", "postpon", "badal", "badl", "maarch", "march",
+                "tabdeel", "మార్చ", "बदल")  # fmt: skip
 # Question intents that can be answered together, in the order said (F49: two in one).
 COMBINABLE = ("stock", "queue")
 # Saying something at the shop ("rice has come", "12 people here"): never inferred from a
@@ -333,6 +342,68 @@ def _noun_phrases(tokens: list[str]) -> list[str]:
     return keep
 
 
+def _spans(tokens: list[str], lists: dict[str, list[str]], threshold: float) -> set[int]:
+    """Indexes of the words matched by any phrase in ``lists``."""
+    covered: set[int] = set()
+    for words in lists.values():
+        for w in words:
+            i = find_phrase(tokens, w, threshold)
+            if i >= 0:
+                covered.update(range(i, i + len(_phrase_words(w))))
+    return covered
+
+
+def _ambiguous_statement(tokens: list[str], result: Understanding, pack: Pack, t: float) -> None:
+    """ "chawal aa gaya hai" sounds the same asked or told. With nothing else that marks a
+    statement (a number, "I", "abhi", "just now"), it is answered as a question and never
+    becomes a report (version 4 finale)."""
+    raw = pack.raw
+    if "ambiguous_statements" not in raw or not STATEMENT_INTENTS & result.scores.keys():
+        return
+    if result.numbers or _any_word(tokens, pack, "first_person", 100.0):
+        return
+    if _any_word(tokens, pack, "statement_markers", 100.0):
+        return
+    unclear = _spans(tokens, raw["ambiguous_statements"], 100.0)
+    if not unclear:
+        return
+    rest = ["·" if i in unclear else tok for i, tok in enumerate(tokens)]
+    for intent in STATEMENT_INTENTS & result.scores.keys():
+        if not _match_lists(rest, raw["intents"].get(intent, {}), t, Counter()):
+            del result.scores[intent]
+    if not STATEMENT_INTENTS & result.scores.keys() and _any_word(tokens, pack, "goods_words", t):
+        result.scores.setdefault("stock", 1)
+
+
+def _question_wins_tie(tokens: list[str], result: Understanding, pack: Pack, t: float) -> None:
+    """An action and a question tied on the same words ("short ration"): the question is
+    answered and the action is not proposed (version 4 finale). A complaint that names the
+    kilos is never a tie."""
+    if not result.scores:
+        return
+    top = max(result.scores.values())
+    tied = [k for k, v in result.scores.items() if v == top]
+    questions = [k for k in tied if k in QUESTION_INTENTS]
+    if not questions:
+        return
+    lists = pack.raw["intents"]
+    asked: set[int] = set()
+    for q in questions:
+        asked |= _spans(tokens, lists.get(q, {}), t)
+    for action in [k for k in tied if k in ACTION_INTENTS]:
+        if action == "complaint" and result.kilos is not None:
+            continue
+        if _spans(tokens, lists.get(action, {}), t) & asked:
+            del result.scores[action]
+
+
+def _change_booking(tokens: list[str], pack: Pack, t: float) -> bool:
+    """A change word next to a booking word: "mera slot change", "time badalna"."""
+    if not any(tok.startswith(CHANGE_STEMS) for tok in tokens):
+        return False
+    return bool(_spans(tokens, pack.raw.get("booking_words", {}), t))
+
+
 def _first_position(tokens: list[str], lists: dict[str, list[str]], threshold: float) -> int:
     found = [find_phrase(tokens, w, threshold) for words in lists.values() for w in words]
     hits = [i for i in found if i >= 0]
@@ -429,22 +500,36 @@ def _understand(text: str, pack: Pack) -> Understanding:
     if is_question(tokens, pack):
         for intent in STATEMENT_INTENTS & result.scores.keys():
             del result.scores[intent]  # "has rice come?" is a question, not a report
+    _ambiguous_statement(scoring_tokens, result, pack, t)
+    if _change_booking(tokens, pack, t):
+        result.scores["cancel_booking"] = max(result.scores.get("cancel_booking", 0), 1)
     if "stock" in result.scores and not _any_word(scoring_tokens, pack, "goods_words", t):
         del result.scores["stock"]  # "pension eppudu vastundi": comes, but not rice (F49)
     if "checkin" in result.scores and not _any_word(tokens, pack, "first_person", 100.0):
         del result.scores["checkin"]  # "crowd at the shop" is not "I am at the shop"
     if "complaint" in result.scores and "report_stock_in" in result.scores:
         del result.scores["report_stock_in"]  # "rice came but he gave only 15": a complaint
+    if "checkin" in result.scores:
+        # "main aa gaya hoon": the person has come, not the rice (version 4 finale)
+        here = _spans(scoring_tokens, pack.raw["intents"]["checkin"], t)
+        rest = ["·" if i in here else tok for i, tok in enumerate(scoring_tokens)]
+        for intent in STATEMENT_INTENTS - {"checkin"} & result.scores.keys():
+            if not _match_lists(rest, pack.raw["intents"].get(intent, {}), t, Counter()):
+                del result.scores[intent]
     if "checkin" in result.scores and STATEMENT_INTENTS - {"checkin"} & result.scores.keys():
         del result.scores["checkin"]  # a report from the shop already says "I'm here"
     specific = SPECIFIC_INTENTS & result.scores.keys()
     if specific and not (result.kilos is not None and "complaint" in result.scores):
         result.scores = {k: v for k, v in result.scores.items() if k in specific}
+    _question_wins_tie(scoring_tokens, result, pack, t)
     if result.scores:
         priority = pack.raw["intent_priority"]
         result.intent = max(
             result.scores,
-            key=lambda k: (result.scores[k], -priority.index(k) if k in priority else -99),
+            key=lambda k: (
+                result.scores[k],
+                -priority.index(k) if k in priority else -99,
+            ),
         )
         result.intents = _ordered_intents(tokens, result, pack, t)
         result.confidence = _confidence(result)

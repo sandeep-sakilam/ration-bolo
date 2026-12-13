@@ -9,19 +9,21 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 | Run | In-scope accuracy | Held-out accuracy | Wrong actions | Out-of-scope handled safely | Turns needing fallback |
 | --- | --- | --- | --- | --- | --- |
 | Before the F49 fixes (same corpus, baseline) | 49.9% | 50.5% | 44 | – | – |
-| Rules only | 93.3% (458/491) | 80.2% | 3 | 78/81 | 0.0% |
+| Rules only | 93.7% (460/491) | 83.2% | 0 | 78/81 | 0.0% |
 
-**Targets (F49):** at least 90% in-scope accuracy overall and 85% in each language (met: see below); zero wrong actions on the whole corpus and the held-out set at the same level (**not yet met**: see the failures list). A *wrong action* here means the rules picked an action intent (book, complaint, cancel, report, check-in) the caller did not mean. In the live dialogue every action is still read back and saved only after a spoken yes, so a wrong guess asks a wrong question but cannot save anything on its own.
+**Targets (F49):** at least 90% in-scope accuracy overall and 85% in each language (met); zero wrong actions on the whole corpus (met) and the held-out set at the same level as the whole corpus (**not met**: see the failures list). A *wrong action* here means the rules picked an action intent (book, complaint, cancel, report, check-in) the caller did not mean. In the live dialogue every action is still read back and saved only after a spoken yes, so a wrong guess asks a wrong question but cannot save anything on its own.
 
-**Language-model fallback: not run in this build** (no `SARVAM_API_KEY` in the build session, so no real requests were made). To add the fallback column, run `LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` (at most 300 requests; each run is appended to `docs/eval/CALL_LOG.md`).
+**Held-out honesty (finale fix):** two of the three wrong actions left after F57 were held-out items (a request to change a slot, and "I have come for my slot"). The fix request named those patterns, so they were fixed by general rules (a change word next to a booking word goes to the change flow; an arrival said in the first person is a check-in; an action that ties with a question on the same words is not proposed). The phrases the request named ("aa gayi hoon", "slot change") were added as general vocabulary; the held-out sentences were not copied into the tests, which use new phrasings. For those two patterns the held-out figure is no longer fully unseen.
+
+**Language-model fallback: not part of this run** (rules only, no network). To add the fallback column, run `LLM_FALLBACK=on SARVAM_API_KEY=<key> python scripts/offscript.py --fallback` (at most 300 requests; each run is appended to `docs/eval/CALL_LOG.md`).
 
 ## Accuracy per language (rules only)
 
 | Language | Accuracy |
 | --- | --- |
-| English | 96.7% |
+| English | 95.0% |
 | Hard cases | 88.1% |
-| Hindi / Hinglish | 91.1% |
+| Hindi / Hinglish | 94.3% |
 | Telugu / Tenglish | 94.3% |
 | Urdu-flavoured Hindi | 97.6% |
 
@@ -31,9 +33,9 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 | --- | --- | --- |
 | (none: out of scope / unclear) | 81 | 96.3% |
 | book | 63 | 92.1% |
-| cancel_booking | 26 | 92.3% |
-| checkin | 18 | 83.3% |
-| complaint | 50 | 96.0% |
+| cancel_booking | 26 | 100.0% |
+| checkin | 18 | 88.9% |
+| complaint | 50 | 92.0% |
 | end | 21 | 95.2% |
 | human | 24 | 87.5% |
 | info_about | 16 | 81.2% |
@@ -46,7 +48,7 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 | report_queue | 25 | 92.0% |
 | report_stock_in | 15 | 86.7% |
 | report_stock_out | 18 | 83.3% |
-| stock | 68 | 91.2% |
+| stock | 68 | 92.6% |
 | yes | 19 | 100.0% |
 
 ## Confusion pairs (expected → predicted, rules only)
@@ -54,18 +56,16 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 - stock → none: 5
 - info_about → none: 3
 - book → none: 2
+- complaint → stock: 2
 - report_stock_out → stock: 2
 - human → none: 2
-- book → queue + book: 2
-- stock → report_stock_in: 1
-- cancel_booking → book: 1
 - report_stock_in → stock: 1
-- checkin → book: 1
-- cancel_booking → none: 1
 - info_nfsa → stock: 1
 - info_card → none: 1
 - report_stock_out → none: 1
 - checkin → queue: 1
+- book → queue + book: 1
+- book → queue: 1
 - info_complain → none: 1
 - complaint → none: 1
 - report_stock_in + report_queue → report_queue: 1
@@ -77,20 +77,18 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 
 Slots (day, session, kilos, people) correct on 97.0% of the correctly understood utterances that carry them.
 
-## Every failure, rules only (33)
+## Every failure, rules only (31)
 
 | id | held-out | text | expected | predicted | wrong action |
 | --- | --- | --- | --- | --- | --- |
 | en-014 |  | is the dealer distributing this month | stock | none |  |
 | en-028 | yes | tomorrow after 4 o clock can i get a token | book | none |  |
+| en-040 |  | less ration they are giving every month | complaint | stock |  |
+| en-044 |  | short ration given to me | complaint | stock |  |
 | en-052 | yes | stock is completed nothing left | report_stock_out | stock |  |
 | en-076 | yes | is this the ration office | info_about | none |  |
-| hi-007 |  | bhaiya dukaan pe chawal aa gaya hai | stock | report_stock_in | **yes** |
 | hi-012 |  | hamare card pe kitna milega | stock | none |  |
-| hi-033 | yes | mera slot change kar dijiye | cancel_booking | book | **yes** |
 | hi-041 | yes | gaadi aayi hai maal utar raha hai | report_stock_in | stock |  |
-| hi-056 | yes | aa gayi hoon slot ke liye | checkin | book | **yes** |
-| hi-100 | yes | टाइम बदलना है | cancel_booking | none |  |
 | hi-111 | yes | एक व्यक्ति को कितना किलो अनाज मिलता है | info_nfsa | stock |  |
 | hi-112 |  | नया राशन कार्ड कैसे बनवाएं | info_card | none |  |
 | hi-122 | yes | स्टॉक नहीं है बोल रहे हैं | report_stock_out | none |  |
@@ -98,7 +96,7 @@ Slots (day, session, kilos, people) correct on 97.0% of the correctly understood
 | hi-130 | yes | main line mein lag gaya hoon | checkin | queue |  |
 | te-013 |  | dealer ippudu panchutunnara | stock | none |  |
 | te-022 |  | naku oka slot kavali | book | queue + book |  |
-| te-026 |  | poddhuna time kavali | book | queue + book |  |
+| te-026 |  | poddhuna time kavali | book | queue |  |
 | te-063 | yes | deeni tho emi cheyyochu | info_about | none |  |
 | te-071 | yes | firyadu number enti | info_complain | none |  |
 | te-110 | yes | ఇది ఏ సర్వీస్ | info_about | none |  |

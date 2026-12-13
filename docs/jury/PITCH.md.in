@@ -42,8 +42,8 @@ Who it is for, in one line: the NFSA cardholder who cannot read an app but can a
 > optional language model may only pick one intent from a closed list; code decides.
 >
 > On [[CORPUS_SIZE]] off-script sentences in five language mixes: [[CORPUS_ACCURACY]] understood,
-> [[HELDOUT_ACCURACY]] on a held-out set, [[WRONG_ACTIONS]] wrong actions, each still stopped by the
-> spoken yes. We are short of our 90% held-out target, and the page says so. If a speech provider
+> [[HELDOUT_ACCURACY]] on a held-out set, [[WRONG_ACTIONS]] wrong actions, and every action
+> still waits for a spoken yes. We are short of our 90% held-out target, and the page says so. If a speech provider
 > fails, the next takes over in the same turn. Under load, p95 is [[LOADTEST_P95]].
 > {{UNIT_TESTS}} tests and {{ACCEPTANCE_CHECKS}} acceptance checks run on every change.
 
