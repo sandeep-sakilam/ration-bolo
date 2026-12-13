@@ -18,7 +18,7 @@ spec.loader.exec_module(build_deck)
     [
         "Addressable market",
         "Go-to-market plan",
-        "Tech stack and why",
+        "Architecture: tech stack and why",
         # finale checklist (organisers' rules, 13 Dec 2026)
         "The user, and what a wasted trip costs",
         "Evidence from real users",
