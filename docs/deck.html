@@ -165,27 +165,17 @@
 
 <section class="slide">
   <p class="section">C · Technical depth and relevance</p>
-  <h2>Tech stack and why</h2>
-  <p class="lead">Voice → text (API) → our rules decide → spoken yes → voice (API)</p>
-  <div class="cols">
-    <div class="box">
-      <h3>The APIs</h3>
-      <ul>
-        <li>Speech to text: Sarvam</li>
-        <li>Text to voice: Sarvam Bulbul</li>
-        <li>Unclear phrase → one intent</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>We built</h3>
-      <ul>
-        <li>Understanding in 4 languages, mixed</li>
-        <li>Slot, queue and booking rules</li>
-        <li>Levels, reports, fallbacks</li>
-      </ul>
-    </div>
+  <h2>Architecture: tech stack and why</h2>
+  <div class="kpis">
+    <div class="box"><h3>1. Caller</h3><p>Web, phone, WhatsApp</p></div>
+    <div class="box"><h3>2. Speech to text (API)</h3><p>Sarvam</p></div>
+    <div class="box"><h3>3. Understanding</h3><p>Word lists; AI only if unsure</p></div>
+    <div class="box"><h3>4. Dialogue</h3><p>Read-back, spoken yes</p></div>
+    <div class="box"><h3>5. Shop rules</h3><p>Slots, queue, nearby shop</p></div>
+    <div class="box"><h3>6. Reply</h3><p>Scripted, from the state pack</p></div>
+    <div class="box"><h3>7. Text to voice (API)</h3><p>Sarvam Bulbul</p></div>
   </div>
-  <p class="note">{{APP_LINES}} lines of our own code, {{UNIT_TESTS}} tests, one FastAPI container. Wispr Flow is wired in as an optional speech engine. The language model is used only when the rules are unsure.</p>
+  <p class="note">Steps 2 and 7 are APIs; 1 and 3–6 are our code: {{APP_LINES}} lines, {{UNIT_TESTS}} tests, one FastAPI container. Data: card → its shop, slots, reports, public PDS sales; phones hashed, no audio kept. Wispr Flow is an optional speech engine; the language model only picks one intent when the rules are unsure.</p>
   <span class="brand">Ration Bolo</span><span class="num">8</span>
 </section>
 
