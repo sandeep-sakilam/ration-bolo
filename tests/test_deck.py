@@ -125,7 +125,11 @@ def test_check41_market_figures_not_in_spec_are_marked_to_verify() -> None:
     assert text.count("to verify") >= 5
     for figure in ("~80 crore", "~5.5 lakh", "~650 shops", "6.5–8.4 lakh"):
         assert figure in text  # figures from SPEC.md
-    assert "₹" not in text.replace("(₹)", "")  # no rupee amount is quoted
+    # Rupee amounts appear only on the user slide, which cites the real conversations
+    # they come from (wages and auto fares told to us), never as market figures.
+    for slide in text.split('<section class="slide">'):
+        if "₹" in slide.replace("(₹)", ""):
+            assert "From 5 conversations" in slide
 
 
 def _spoken_words(text: str) -> int:
