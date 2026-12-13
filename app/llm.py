@@ -129,6 +129,7 @@ class BaseFallback:
     def __init__(self) -> None:
         self.cache: OrderedDict[str, Understanding | None] = OrderedDict()
         self.requests = 0
+        self.failures = 0
         self.last_ms = 0.0
 
     @staticmethod
@@ -158,6 +159,7 @@ class BaseFallback:
         except Exception:  # noqa: BLE001 - any provider failure means "ask the caller"
             raw, failed = None, True
         self.last_ms = (time.perf_counter() - t0) * 1000
+        self.failures += failed or self.last_ms > TIMEOUT_S * 1000
         reliability.record("language_model", not failed and self.last_ms <= TIMEOUT_S * 1000)
         result = validate(raw, u) if raw is not None and self.last_ms <= TIMEOUT_S * 1000 else None
         self.cache[key] = result

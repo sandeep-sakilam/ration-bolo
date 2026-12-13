@@ -37,8 +37,19 @@ def _pct(v: float) -> str:
     return f"{100 * v:.1f}%"
 
 
-def targets_status(o: dict) -> str:  # type: ignore[type-arg]
+def targets_status(o: dict, fb: dict | None = None) -> str:  # type: ignore[type-arg]
     """Which of the held-out and wrong-action targets are met, said plainly."""
+    if (
+        fb
+        and o["heldout_accuracy"] < 0.9 <= fb["heldout_accuracy"]
+        and not o["wrong_actions"]
+        and not fb["wrong_actions"]
+    ):
+        return (
+            "Zero wrong actions is met; the 90% held-out target is met with the language-model "
+            f"fallback ({_pct(fb['heldout_accuracy'])}), not by the rules alone "
+            f"({_pct(o['heldout_accuracy'])}), and we say so."
+        )
     missed = []
     if o["heldout_accuracy"] < 0.9:
         missed.append("the 90% held-out target is not met yet")
@@ -64,7 +75,7 @@ def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
         fallback = (
             f"{_pct(fb['accuracy'])} with it (held-out {_pct(fb['heldout_accuracy'])}, "
             f"{fb['wrong_actions']} wrong actions), used on {_pct(fb['fallback_share'])} "
-            f"of turns, added p95 {fb['p95_ms']} ms, {n['paid_requests']} paid requests"
+            f"of turns, added p95 {fb['p95_ms']} ms, {fb['requests']} real requests"
         )
         status = "evaluated on the corpus with the real provider; LLM_FALLBACK=on turns it on"
     else:
@@ -75,9 +86,20 @@ def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
         "CORPUS_IN_SCOPE": str(o["in_scope"]),
         "CORPUS_ACCURACY": _pct(o["accuracy"]),
         "HELDOUT_ACCURACY": _pct(o["heldout_accuracy"]),
-        "HELDOUT_MET": "met" if o["heldout_accuracy"] >= 0.9 else "not met yet",
+        "HELDOUT_MET": (
+            "met"
+            if o["heldout_accuracy"] >= 0.9
+            else f"met only with the fallback, {_pct(fb['heldout_accuracy'])}"
+            if fb and fb["heldout_accuracy"] >= 0.9
+            else "not met yet"
+        ),
         "WRONG_ACTIONS": str(o["wrong_actions"]),
-        "TARGETS_STATUS": targets_status(o),
+        "TARGETS_STATUS": targets_status(o, fb),
+        "PITCH_TARGET": (
+            f"With the language-model fallback, held-out reaches {_pct(fb['heldout_accuracy'])}."
+            if fb
+            else "We are short of our 90% held-out target, and the page says so."
+        ),
         "BASELINE_ACCURACY": f"{_pct(base['accuracy'])} with {base['wrong_actions']} wrong actions",
         "BY_LANGUAGE": by_lang,
         "FALLBACK_RESULT": fallback,

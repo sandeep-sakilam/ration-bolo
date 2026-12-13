@@ -44,6 +44,8 @@ class Result:
     source: str = "rules"
     confidence: float = 0.0
     latency_ms: float = 0.0
+    asked: bool = False  # sent to the language-model fallback
+    added_ms: float = 0.0  # time the fallback request added to this turn
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -89,8 +91,12 @@ def evaluate(fallback: Any = None) -> list[Result]:
         t0 = time.perf_counter()
         u = understand(item["text"], pack)
         source, confidence = "rules", u.confidence
+        asked, added = False, 0.0
         if fallback is not None and fallback.needed(u):
+            before = fallback.requests
             u2 = fallback.resolve(item["text"], u, pack)
+            asked = True
+            added = fallback.last_ms if fallback.requests > before else 0.0
             if u2 is not None:
                 u, source, confidence = u2, "language model fallback", u2.confidence
         latency = (time.perf_counter() - t0) * 1000
@@ -100,8 +106,22 @@ def evaluate(fallback: Any = None) -> list[Result]:
         wrong = any(p in ACTION_INTENTS and p not in item["expect"]["intents"] for p in pred)
         slots = {"day": u.day, "session": u.session, "kilos": u.kilos, "numbers": u.numbers}
         results.append(Result(item, pred, slots, ok, wrong, check_slots(item, u),
-                              item["id"] in heldout, source, confidence, latency))  # fmt: skip
+                              item["id"] in heldout, source, confidence, latency, asked, added))  # fmt: skip
     return results
+
+
+def fallback_note(d: dict[str, Any], saved: bool = False) -> str:
+    """What the real fallback run measured, from docs/eval/offscript_fallback.json."""
+    when = f" Last real run: {d['date']}, with the rules as they were then." if saved else ""
+    return (
+        f"Fallback adapter: **{d['adapter']}** ({d['requests']} real requests, "
+        f"{d.get('failures', 0)} failed or timed out). Sent to the model: "
+        f"{100 * d['fallback_share']:.1f}% of turns; answered with a valid intent: "
+        f"{100 * d.get('resolved_share', 0):.1f}% of turns. Added latency on turns sent to it: "
+        f"median {d['median_ms']} ms, p95 {d['p95_ms']} ms. With the fallback, the 90% held-out "
+        f"target is {met(d['heldout_accuracy'] >= 0.9)} ({100 * d['heldout_accuracy']:.1f}%) and "
+        f"wrong actions are {d['wrong_actions']}.{when}"
+    )
 
 
 def met(ok: bool) -> str:
@@ -133,7 +153,8 @@ def summary(results: list[Result]) -> dict[str, Any]:
             for r in out
         ),
         "out_of_scope": len(out),
-        "fallback_share": sum(r.source != "rules" for r in results) / max(1, len(results)),
+        "fallback_share": sum(r.asked for r in results) / max(1, len(results)),
+        "resolved_share": sum(r.source != "rules" for r in results) / max(1, len(results)),
     }
 
 
@@ -146,7 +167,13 @@ def report(results: list[Result], fallback_results: list[Result] | None, note: s
              f"Corpus: **{s['total']} utterances** ({s['in_scope']} in scope, {s['out_of_scope']} "
              f"out of scope or unclear). Held-out set: {s['heldout']} in-scope utterances "
              "(20% of the corpus, chosen by id before any fixes and never used to tune the rules).", ""]  # fmt: skip
+    saved_file = ROOT / "docs" / "eval" / "offscript_fallback.json"
+    saved = json.loads(saved_file.read_text("utf-8")) if saved_file.exists() else {}
+    if saved.get("adapter") != "sarvam":
+        saved = {}
     rows = [("Rules only", s)]
+    if fallback_results is None and saved:
+        note = fallback_note(saved, saved=True)
     if fallback_results is not None:
         rows.append(("Rules + language-model fallback", summary(fallback_results)))
     lines += ["## Headline", "", "| Run | In-scope accuracy | Held-out accuracy | Wrong actions | Out-of-scope handled safely | Turns needing fallback |",
@@ -159,7 +186,12 @@ def report(results: list[Result], fallback_results: list[Result] | None, note: s
     for name, x in rows:
         lines.append(f"| {name} | {100 * x['accuracy']:.1f}% ({x['correct']}/{x['in_scope']}) | "
                      f"{100 * x['heldout_accuracy']:.1f}% | {x['wrong_actions']} | "
-                     f"{x['out_of_scope_safe']}/{x['out_of_scope']} | {100 * x['fallback_share']:.1f}% |")  # fmt: skip
+                     f"{x['out_of_scope_safe']}/{x['out_of_scope']} | "
+                     f"{'–' if name == 'Rules only' else f'{100 * x["fallback_share"]:.1f}%'} |")  # fmt: skip
+    if fallback_results is None and saved:
+        lines.append(f"| Rules + language-model fallback (last real run, {saved['date']}, rules as they were then) | "
+                     f"{100 * saved['accuracy']:.1f}% | {100 * saved['heldout_accuracy']:.1f}% | "
+                     f"{saved['wrong_actions']} | – | {100 * saved['fallback_share']:.1f}% |")  # fmt: skip
     lines += [
         "",
         "**Targets (F49):** at least 90% in-scope accuracy overall and 85% in each language "
@@ -183,13 +215,15 @@ def report(results: list[Result], fallback_results: list[Result] | None, note: s
         "",
         note,
         "",
-        "## Accuracy per language (rules only)",
+        "## Accuracy per language",
         "",
-        "| Language | Accuracy |",
-        "| --- | --- |",
+        "| Language | Rules only | Rules + fallback |",
+        "| --- | --- | --- |",
     ]
+    fb_lang = summary(fallback_results)["by_lang"] if fallback_results else saved.get("by_lang", {})
     for lang, acc in sorted(s["by_lang"].items()):
-        lines.append(f"| {LANG_NAMES.get(lang, lang)} | {100 * acc:.1f}% |")
+        with_fb = f"{100 * fb_lang[lang]:.1f}%" if lang in fb_lang else "–"
+        lines.append(f"| {LANG_NAMES.get(lang, lang)} | {100 * acc:.1f}% | {with_fb} |")
     per_intent: dict[str, list[Result]] = defaultdict(list)
     for r in results:
         for i in expected_intents(r.item) or ["(none: out of scope / unclear)"]:
@@ -288,21 +322,23 @@ def main() -> int:
             log.write(
                 f"| {time.strftime('%Y-%m-%d %H:%M')} | F50 corpus evaluation | {fallback.name} | {fallback.requests} |\n"
             )
-        lat = sorted(r.latency_ms for r in fb_results if r.source != "rules")
+        lat = sorted(r.added_ms for r in fb_results if r.asked and r.added_ms)
         fs = summary(fb_results)
         (ROOT / "docs" / "eval" / "offscript_fallback.json").write_text(
             json.dumps({"adapter": fallback.name, "requests": fallback.requests,
+                        "failures": fallback.failures, "date": time.strftime("%Y-%m-%d"),
                         "accuracy": round(fs["accuracy"], 4),
                         "heldout_accuracy": round(fs["heldout_accuracy"], 4),
                         "wrong_actions": fs["wrong_actions"],
+                        "by_lang": {k: round(v, 4) for k, v in fs["by_lang"].items()},
                         "fallback_share": round(fs["fallback_share"], 4),
+                        "resolved_share": round(fs["resolved_share"], 4),
                         "median_ms": round(lat[len(lat) // 2]) if lat else 0,
                         "p95_ms": round(lat[int(len(lat) * 0.95)]) if lat else 0}) + "\n",
             "utf-8",
         )  # fmt: skip
-        note = (
-            f"Fallback adapter: **{fallback.name}**. Added latency on fallback turns: "
-            f"median {lat[len(lat) // 2] if lat else 0:.0f} ms, p95 {lat[int(len(lat) * 0.95)] if lat else 0:.0f} ms."
+        note = fallback_note(
+            json.loads((ROOT / "docs" / "eval" / "offscript_fallback.json").read_text("utf-8"))
         )
     (ROOT / "docs" / "eval" / "OFFSCRIPT.md").write_text(report(results, fb_results, note), "utf-8")
     s = summary(results)
