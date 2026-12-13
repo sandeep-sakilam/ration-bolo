@@ -5,7 +5,7 @@ written for this test, not copied from the held-out corpus."""
 import pytest
 
 from app.packs import get_pack
-from app.understanding import ACTION_INTENTS, understand
+from app.understanding import ACTION_INTENTS, Understanding, _question_wins_tie, understand
 
 PACK = get_pack("telangana")
 
@@ -75,9 +75,42 @@ def test_arrival_for_a_slot_is_a_checkin(text: str) -> None:
 
 
 def test_question_wins_a_tie_with_an_action() -> None:
-    # One word each for stock and a complaint: the question is answered, nothing is filed.
-    u = understand("short ration", PACK)
-    assert u.intent != "complaint"
+    # A report and a stock question tied on the same words: the question is answered and
+    # nothing is proposed.
+    u = Understanding(text="ration aa gaya", tokens=["ration", "aa", "gaya"])
+    u.scores = {"stock": 1, "report_stock_in": 1}
+    _question_wins_tie(u.tokens, u, PACK, PACK.fuzzy_threshold)
+    assert u.scores == {"stock": 1}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # English
+        "the dealer gave me less wheat today",
+        "my sugar was short by two packets",
+        "I was cheated on the rice weight",
+        "the bag was underweight again",
+        # Hindi / Hinglish
+        "dukaan wale ne kam chawal diya",
+        "is baar gehun poora nahi diya",
+        "tol galat hai, chawal kam aaya",
+        # Telugu / Tenglish
+        "dealer biyyam takkuva ichadu",
+        "ee nela sarukulu sarigga ledu",
+        "kaata tappu chesi biyyam ichharu",
+        # Urdu-flavoured Hindi
+        "ghalla poora nahi mila is mahine",
+        "dukaandar ne tol galat kiya chawal mein",
+    ],
+)
+def test_short_ration_statements_are_complaints(text: str) -> None:
+    # Even without a number; the complaint is still read back and saved only after a yes.
+    assert understand(text, PACK).intent == "complaint"
+
+
+def test_short_ration_question_is_not_a_complaint() -> None:
+    assert understand("chawal kam hai kya?", PACK).intent == "stock"
 
 
 def test_two_in_one_with_its_own_words_still_books() -> None:

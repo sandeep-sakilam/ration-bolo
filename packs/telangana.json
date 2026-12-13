@@ -335,7 +335,9 @@
     "tukkam",
     "katchesadu",
     "మోసం",
-    "తక్కువ ఇచ్చారు"
+    "తక్కువ ఇచ్చారు",
+    "kaata tappu",
+    "sarigga ledu"
    ],
    "hi": [
     "kam",
@@ -358,7 +360,9 @@
     "tol",
     "chori",
     "धोखा",
-    "बेईमानी"
+    "बेईमानी",
+    "tol galat",
+    "kaata galat"
    ],
    "ur": [
     "kam",
@@ -367,7 +371,9 @@
     "kam diya",
     "tol mein",
     "dhoka",
-    "kam mila"
+    "kam mila",
+    "tol galat",
+    "poora nahi"
    ],
    "en": [
     "complaint",
@@ -3035,6 +3041,43 @@
    "aaj",
    "dekha",
    "lorry"
+  ]
+ },
+ "short_ration_markers": {
+  "en": [
+   "less",
+   "short",
+   "only",
+   "underweight",
+   "cheated",
+   "cheating",
+   "not full",
+   "missing"
+  ],
+  "hi": [
+   "kam",
+   "sirf",
+   "kam diya",
+   "poora nahi",
+   "pura nahi",
+   "kaata galat",
+   "tol galat",
+   "कम",
+   "सिर्फ"
+  ],
+  "te": [
+   "takkuva",
+   "thakkuva",
+   "sarigga ledu",
+   "kaata tappu",
+   "తక్కువ"
+  ],
+  "ur": [
+   "kam",
+   "sirf",
+   "poora nahi",
+   "tol galat",
+   "kam tola"
   ]
  }
 }
