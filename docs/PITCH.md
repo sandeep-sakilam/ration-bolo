@@ -51,9 +51,10 @@ Who it is for, in one line: the NFSA cardholder who cannot read an app but can a
 
 **Q3. Who exactly is the user?**
 
-> An NFSA cardholder in Hyderabad who collects grain every month. First the elderly,
-> people who cannot read or type, and basic-phone owners; then daily-wage workers who lose
-> pay for every wasted trip. Not everyone: the people today's apps leave out.
+> A domestic or daily-wage worker in Hyderabad with a ration card, paid by the hour.
+> She loses about 24 hours a year in the ration line, 4 to 5 wasted trips included:
+> roughly 3,600 to 4,800 rupees of work. Nagasunitha, a domestic worker, tried it and
+> booked her slot herself. Elderly and low-literate cardholders come next.
 
 ---
 
@@ -63,10 +64,10 @@ Who it is for, in one line: the NFSA cardholder who cannot read an app but can a
 
 [Slides 2 and 4. Stand still; no demo yet.]
 
-> Every month, about 80 crore people collect subsidised grain from about 5.5 lakh ration
-> shops. Nobody can check stock, the machine or the line before leaving home, so families
-> wait and hear "come tomorrow". Hardest hit: the elderly, people who can't read, and
-> basic-phone owners. Our pilot city, Hyderabad, has about 650 shops and 6.5 to 8.4 lakh cards.
+> Every month, a domestic worker in Hyderabad spends one to two hours in the ration line,
+> and four or five times a year she is sent back with nothing: about 3,600 to 4,800 rupees
+> of lost work a year. We heard this from five workers. She is one of about 80 crore people
+> served by about 5.5 lakh ration shops; Hyderabad alone has about 650 shops.
 
 ### 0:35–1:45 · Live demo, inside the pitch (60–75 seconds)
 
