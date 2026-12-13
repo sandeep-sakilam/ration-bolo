@@ -2,202 +2,143 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ration Bolo · Pitch deck</title>
+<title>Ration Bolo · Jury deck</title>
+<!-- One source for the PDF (scripts/build_deck.py) and the PowerPoint (scripts/build_pptx.py).
+     Sizes: titles 36 pt, body 20 pt, key numbers 44 pt, tables 18 pt, footnotes (.note) 14 pt.
+     At most 6 bullets and about 40 body words a slide. Numbers are double-brace and
+     double-square-bracket placeholders filled at build time; never type a number here. -->
 <style>
   @page { size: 13.333in 7.5in; margin: 0; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Noto Sans", "DejaVu Sans", system-ui, sans-serif; color: #1d2320; background: #ddd; }
-  .slide { width: 13.333in; height: 7.5in; padding: 0.55in 0.75in; background: #fbf9f4; position: relative;
+  body { margin: 0; font-family: Calibri, Carlito, sans-serif; color: #1d2320; background: #ddd; }
+  code { font-family: inherit; }
+  .slide { width: 13.333in; height: 7.5in; padding: 0.6in 0.8in 0.7in; background: #fbf9f4; position: relative;
            page-break-after: always; break-after: page; overflow: hidden; margin: 0 auto 12px; }
   .slide:last-child { page-break-after: auto; break-after: auto; }
   .slide::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0.18in; background: #0d6b4f; }
-  .num { position: absolute; right: 0.5in; bottom: 0.3in; font-size: 12pt; color: #6d756f; }
-  .brand { position: absolute; left: 0.75in; bottom: 0.3in; font-size: 12pt; color: #6d756f; }
-  h1 { font-size: 40pt; margin: 0 0 0.15in; color: #0d6b4f; }
-  h2 { font-size: 28pt; margin: 0 0 0.25in; color: #0d6b4f; }
-  h3 { font-size: 17pt; margin: 0.12in 0 0.06in; }
-  p, li { font-size: 16pt; line-height: 1.35; margin: 0 0 0.08in; }
-  ul { margin: 0; padding-left: 0.3in; }
-  .lead { font-size: 21pt; line-height: 1.35; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45in; }
+  .num, .brand { position: absolute; bottom: 0.25in; font-size: 12pt; color: #4f5852; }
+  .num { right: 0.6in; } .brand { left: 0.8in; }
+  h1 { font-size: 36pt; margin: 0.4in 0 0.2in; color: #0d6b4f; }
+  h2 { font-size: 36pt; margin: 0 0 0.3in; color: #0d6b4f; line-height: 1.1; }
+  h3 { font-size: 20pt; margin: 0 0 0.08in; color: #0d6b4f; }
+  p, li { font-size: 20pt; line-height: 1.2; margin: 0 0 0.1in; }
+  td, th { font-size: 18pt; line-height: 1.2; }
+  ul, ol { margin: 0; padding-left: 0.32in; }
+  .lead { font-size: 22pt; }
+  .note { font-size: 14pt; color: #4f5852; margin-top: 0.2in; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4in; }
   .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.3in; }
-  .box { background: #fff; border: 1px solid #ddd6c8; border-radius: 12px; padding: 0.16in 0.22in; }
-  .big { font-size: 34pt; font-weight: 800; color: #0d6b4f; line-height: 1.1; }
-  .small, .small li { font-size: 13pt; }
-  .tryit { margin-top: 0.4in; max-width: 9.2in; padding: 0.18in 0.28in; display: grid; grid-template-columns: auto 1fr; gap: 0 0.3in; align-items: start; }
-  .tryit-title { font-weight: 800; font-size: 15pt; color: #0d6b4f; padding-top: 0.02in; }
-  .tryit dl { margin: 0; display: grid; grid-template-columns: 1.4in 1fr; row-gap: 0.06in; font-size: 13.5pt; line-height: 1.3; }
-  .tryit dt { font-weight: 700; color: #5d6762; }
-  .tryit dd { margin: 0; }
-  .tiny, .tiny li { font-size: 11.5pt; line-height: 1.28; margin-bottom: 0.04in; }
-  .levels { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0.22in; }
-  table { border-collapse: collapse; width: 100%; font-size: 12.5pt; }
-  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #ddd6c8; vertical-align: top; }
-  th { color: #6d756f; font-size: 11pt; text-transform: uppercase; }
-  .tag { display: inline-block; background: #e07a1f; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 13pt; font-weight: 700; }
-  .flow p { font-size: 15pt; margin: 0 0 0.05in; }
-  .flow .c { color: #0d6b4f; font-weight: 700; }
-  .section { display: inline-block; font-size: 12pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a4a0f; margin: 0 0 0.08in; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3in; }
+  .box { background: #fff; border: 1px solid #c9c1b1; border-radius: 12px; padding: 0.15in 0.22in; }
+  .quote { min-height: 1.4in; border-left: 6px solid #e07a1f; }
+  .big { font-size: 44pt; font-weight: 700; color: #0d6b4f; line-height: 1.05; margin: 0 0 0.06in; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 0.2in; }
+  th, td { text-align: left; padding: 4px 10px; border-bottom: 1px solid #c9c1b1; vertical-align: top; }
+  th { color: #0d6b4f; }
+  .tag { display: inline-block; background: #0d6b4f; color: #fff; border-radius: 999px; padding: 2px 14px; font-size: 18pt; font-weight: 700; }
+  .section { font-size: 18pt; font-weight: 700; color: #8a4a0f; margin: 0 0 0.06in; }
   .verify { color: #8a4a0f; font-weight: 700; }
-  .kpi { background: #fff; border: 1px solid #ddd6c8; border-radius: 12px; padding: 0.12in 0.18in; }
-  .kpi .v { font-size: 30pt; font-weight: 800; color: #0d6b4f; line-height: 1.1; }
-  .kpi .l { font-size: 12.5pt; color: #3b443f; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.18in; margin-bottom: 0.18in; }
-  .built { color: #0d6b4f; font-weight: 700; }
-  .todo { color: #8a4a0f; font-weight: 700; }
-  td.st { white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25in; margin-bottom: 0.25in; }
+  .kpi { background: #fff; border: 1px solid #c9c1b1; border-radius: 12px; padding: 0.12in 0.18in; }
+  .gap { margin-top: 0.2in; }
 </style>
 </head>
 <body>
 
 <section class="slide">
-  <p class="tag">Build for Bharat · Round 3 finale · Public infrastructure and civic services</p>
-  <h1 style="font-size:60pt;margin-top:0.5in">Ration Bolo</h1>
-  <p class="lead">A voice-first ration shop assistant. Ration cardholders check stock, hear the live queue,
-    book a time slot and report short rations by speaking, on a phone call or a WhatsApp voice note.</p>
-  <p class="lead">No app. No reading. No typing.</p>
-  <div class="box tryit">
-    <div class="tryit-title">Try it</div>
-    <dl>
-      <dt>Live demo</dt><dd>[Railway URL — add before submitting] · no login</dd>
-      <dt>Demo video</dt><dd>[YouTube link — add before submitting]</dd>
-      <dt>Code</dt><dd>github.com/sandeep-sakilam/ration-bolo · <code>docker compose up</code>, no keys</dd>
-      <dt>See inside</dt><dd><code>/how-it-decides</code>: every turn of your call, the rule that decided, live provider status</dd>
-    </dl>
+  <p class="tag">Build for Bharat · Round 3 finale</p>
+  <h1>Ration Bolo</h1>
+  <p class="lead">Ask your ration shop by voice: is rice in, how long is the line, book a slot, report a short ration. Any phone. No app.</p>
+  <div class="box gap">
+    <p><b>Live demo:</b> [Railway URL — add before submitting]</p>
+    <p><b>Code:</b> github.com/sandeep-sakilam/ration-bolo</p>
+    <p><b>Video:</b> [YouTube link — add before submitting]</p>
   </div>
   <span class="num">1</span>
 </section>
 
 <section class="slide">
   <p class="section">A · Problem and market opportunity</p>
-  <h2>Problem: hours in a queue for grain that may not be there</h2>
+  <h2>The user, and what a wasted trip costs</h2>
   <div class="cols">
-    <ul>
-      <li>About 80 crore people collect subsidised grain every month from about 5.5 lakh ration shops under the National Food Security Act.</li>
-      <li>Nobody can check before leaving home whether rice has come, whether the ePoS machine works, or how long the line is.</li>
-      <li>Families arrive early and wait. Many hear "stock hasn't come" or "machine is down, come tomorrow": a wasted trip and often a lost day's wage.</li>
-      <li>Short rations (15 kg instead of 24 kg) go unreported: complaining means another trip, a form, or a confrontation with the dealer.</li>
-    </ul>
     <div class="box">
-      <h3>Who it is for</h3>
+      <h3>Who the user is</h3>
       <ul>
-        <li><b>NFSA cardholders</b>, and family members who call for them</li>
-        <li><b>First:</b> elderly and disabled cardholders who cannot stand for hours, people who cannot read or type, owners of only a basic phone</li>
-        <li>Daily-wage workers who lose pay for every wasted trip; women who fit the queue around work and children</li>
-        <li>What they need: ask one question in their own mixed language ("rice vachinda, kitne log hain?") and get an answer they can trust</li>
+        <li>NFSA ration cardholders in Hyderabad, one ward first</li>
+        <li>First: elderly, low-literate and basic-phone users, daily-wage workers</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>The pain, every month</h3>
+      <ul>
+        <li>No way to check stock or the line from home</li>
+        <li>"Come tomorrow": a wasted trip, a lost wage</li>
+        <li>Short rations go unreported</li>
       </ul>
     </div>
   </div>
+  <p class="note">Hours lost and wages lost per wasted trip: <span class="verify">to verify</span> in the pilot.</p>
   <span class="brand">Ration Bolo</span><span class="num">2</span>
+</section>
+
+<section class="slide">
+  <p class="section">A · Problem and market opportunity</p>
+  <h2>Evidence from real users</h2>
+  <div class="grid2">
+    <div class="box quote"><p>[QUOTE 1 — who, where]</p></div>
+    <div class="box quote"><p>[QUOTE 2 — who, where]</p></div>
+    <div class="box quote"><p>[QUOTE 3 — who, where]</p></div>
+    <div class="box quote"><p>[WHAT WE SAW AT A SHOP — shop, date]</p></div>
+  </div>
+  <p class="note">Only words from real conversations, with who said them and where. None are invented.</p>
+  <span class="brand">Ration Bolo</span><span class="num">3</span>
 </section>
 
 <section class="slide">
   <p class="section">A · Problem and market opportunity</p>
   <h2>Addressable market</h2>
   <div class="cols3">
-    <div class="box"><div class="big">~80 crore</div><p>NFSA beneficiaries, every month</p></div>
-    <div class="box"><div class="big">~5.5 lakh</div><p>fair price shops across India</p></div>
-    <div class="box"><div class="big">~650 shops</div><p>in the Hyderabad pilot city, serving 6.5–8.4 lakh ration cards</p></div>
+    <div class="box"><p class="big">~80 crore</p><p>NFSA beneficiaries, every month</p></div>
+    <div class="box"><p class="big">~5.5 lakh</p><p>ration shops in India</p></div>
+    <div class="box"><p class="big">~650 shops</p><p>in Hyderabad, 6.5–8.4 lakh cards</p></div>
   </div>
-  <div class="cols" style="margin-top:0.3in">
-    <div>
-      <h3>Beachhead and expansion</h3>
-      <ul>
-        <li>One ward of 10 shops → Hyderabad → Telangana → any state through a new state pack</li>
-        <li>Every shop and every cardholder is a potential user, starting with a Level 0 shop where nobody cooperates</li>
-      </ul>
-    </div>
-    <div>
-      <h3>Languages today</h3>
-      <p class="small">Telangana pack: Telugu, Hindi, Urdu and English understood, including mixed speech ("Kal ka slot book cheyyandi"). A draft Tamil Nadu pack proves a new state is one file: {{PACK_COUNT}} state packs, {{LANGUAGE_COUNT}} languages.</p>
-    </div>
-  </div>
-  <span class="brand">Ration Bolo</span><span class="num">3</span>
-</section>
-
-<section class="slide">
-  <p class="section">A · Problem and market opportunity</p>
-  <h2>Who pays, and the value in rupees</h2>
-  <div class="cols">
-    <div>
-      <h3>Who pays</h3>
-      <ul class="small">
-        <li><b>State Civil Supplies Departments</b> (main buyer): complaints with evidence, shop metrics, calmer shops, and no app for them to build. Service fee per shop or per state: amount <span class="verify">to verify</span>.</li>
-        <li><b>CSR and NGO partners</b> fund Level 0 areas before a department signs; the pilot evidence becomes the case for the department.</li>
-        <li><b>Dealer-side tools:</b> a later, smaller line.</li>
-      </ul>
-      <h3>Value per department (Hyderabad)</h3>
-      <ul class="small">
-        <li>If each card avoids one wasted trip a year (assumption, <span class="verify">to verify</span>), that is 6.5–8.4 lakh trips avoided a year in one city.</li>
-        <li>Complaints arrive with shop, date, kilos due and received, tracked inside a 7-day window; the staff-time saving per complaint is <span class="verify">to verify</span>.</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>Value per family: the formula</h3>
-      <p class="small"><b>Value a month</b> = wasted trips avoided × wage lost per trip + queue hours saved × value of an hour</p>
-      <ul class="small">
-        <li>A1 · wasted trips avoided per family per year: <span class="verify">to verify</span></li>
-        <li>A2 · wage lost per wasted trip (₹): <span class="verify">to verify</span></li>
-        <li>A3 · queue hours saved per booked visit: <span class="verify">to verify</span></li>
-        <li>Round 1 pilot target already in the plan: half as many wasted trips</li>
-      </ul>
-      <p class="tiny">No total rupee figure is quoted until A1–A3 are confirmed from a pilot or a cited survey. The build never invents a number.</p>
-    </div>
-  </div>
+  <ul class="gap">
+    <li><b>Buyer:</b> state Civil Supplies Departments; CSR and NGOs fund early areas</li>
+    <li><b>Path:</b> ward → city → any state, one pack file each</li>
+  </ul>
+  <p class="note">Price per shop or per state: <span class="verify">to verify</span>. Today: {{PACK_COUNT}} state packs (Telangana, a Tamil Nadu draft), {{LANGUAGE_COUNT}} languages.</p>
   <span class="brand">Ration Bolo</span><span class="num">4</span>
 </section>
 
 <section class="slide">
   <p class="section">B · Competitive edge and adoption potential</p>
-  <h2>Today's options, and why each fails this user</h2>
+  <h2>How people solve it today, and why they would switch</h2>
   <table>
-    <tr><th>Option</th><th>Why it fails the elderly, low-literate, basic-phone cardholder</th></tr>
-    <tr><td>State PDS portals and apps</td><td>Need reading, typing and a smartphone; show records, not today's stock or queue</td></tr>
-    <tr><td>The national ration card app</td><td>Built for reading and smartphones; entitlement information, not the live line at your shop</td></tr>
-    <tr><td>IVRS helplines</td><td>Menu trees and recorded information; you cannot just ask in your own mixed language</td></tr>
-    <tr><td>WhatsApp chatbots</td><td>Need a smartphone, data and usually reading; without live shop data there is little new to say</td></tr>
-    <tr><td>The dealer's word</td><td>The only live source today, controlled by the person with the most reason to blur it</td></tr>
+    <tr><th>Today</th><th>Why it fails</th></tr>
+    <tr><td>Go and see</td><td>The trip is the check</td></tr>
+    <tr><td>Ask the dealer</td><td>The least neutral source</td></tr>
+    <tr><td>Portals and apps</td><td>Need reading, a smartphone</td></tr>
+    <tr><td>IVRS, chatbots</td><td>Menus; no live shop data</td></tr>
   </table>
-  <p style="margin-top:0.2in">Ration Bolo complements the official channels: it routes complaints into them and does not replace them.</p>
+  <h3>Why voice wins</h3>
+  <ul>
+    <li>One spoken question, any phone</li>
+    <li>A live answer, read back before saving</li>
+  </ul>
   <span class="brand">Ration Bolo</span><span class="num">5</span>
 </section>
 
 <section class="slide">
   <p class="section">B · Competitive edge and adoption potential</p>
-  <h2>Why voice wins: voice is the whole product</h2>
-  <div class="cols">
-    <ul>
-      <li><b>No reading:</b> the caller asks one question instead of navigating a menu.</li>
-      <li><b>No app:</b> a phone call works on any basic phone, with no data plan; WhatsApp voice notes for smartphone users.</li>
-      <li><b>Mixed languages:</b> Telugu, Hindi, Urdu and English words are understood in the same sentence.</li>
-      <li><b>Hands-free:</b> press the mic once and every task completes by voice; speak over a reply to cut it short (barge-in).</li>
-    </ul>
-    <div class="box">
-      <h3>Trust by ear</h3>
-      <ul class="small">
-        <li>Card digits, kilos and times are read back; nothing is saved without a spoken yes</li>
-        <li>When unsure, it asks again with two short spoken examples and never acts on a guess</li>
-        <li>Names are never spoken; only the last digits of a card</li>
-        <li>The keypad, numbered menu and buttons exist only as fallbacks</li>
-        <li>The dealer updates stock, the machine and the queue by voice too, each read back first</li>
-      </ul>
-    </div>
-  </div>
+  <h2>What makes it hard to copy</h2>
+  <ul>
+    <li><b>Distribution:</b> works at Level 0, with no dealer or department</li>
+    <li><b>Data:</b> cardholder reports plus public shop-wise sales, growing shop by shop</li>
+    <li><b>Trust:</b> every status names its source and age</li>
+    <li><b>State packs:</b> a new state is one file, no code</li>
+  </ul>
+  <p class="note">Honest note: the early moat is execution and real ward data, not a secret algorithm. Public sales: NFSA Section 27.</p>
   <span class="brand">Ration Bolo</span><span class="num">6</span>
-</section>
-
-<section class="slide">
-  <p class="section">B · Competitive edge and adoption potential</p>
-  <h2>The moat</h2>
-  <ol class="small" style="padding-left:0.3in">
-    <li><b>Works at Level 0, without a partner.</b> Value on day one at a shop where neither the dealer nor the department cooperates: cardholder reports, public sales data, best time to go, a nearby shop, complaints routed to officials. We never wait for permission to start.</li>
-    <li><b>Cardholder report network and public-data layer.</b> Spoken reports and check-ins plus the state's public shop-wise sales (NFSA Section 27), combined by trust rules. It grows shop by shop.</li>
-    <li><b>State packs.</b> Languages, keywords, phrases, entitlements, grievance contacts and the public-data format live in one file per state; a new state needs no code change.</li>
-    <li><b>Dealer-side tools.</b> Dealer phone line and voice updates, "rice arrived" broadcast, "Fair shop" badge, and volunteer mode where the dealer won't take part.</li>
-    <li><b>Trust rules and audit trail.</b> Agreement, decay, outlier rejection and reliability weights; every spoken status names its source and age; an append-only event log; a public transparency page and monthly report for vigilance committees (NFSA Section 29) and social audits (Section 28).</li>
-  </ol>
-  <p class="small">Honest note: the early moat is execution and real data in a ward, not a secret algorithm.</p>
-  <span class="brand">Ration Bolo</span><span class="num">7</span>
 </section>
 
 <section class="slide">
@@ -205,171 +146,136 @@
   <h2>Go-to-market plan</h2>
   <div class="cols">
     <div>
-      <h3>Three levels: each only adds data sources</h3>
-      <ul class="small">
-        <li><b>Level 0, nobody cooperates:</b> cardholder reports, public PDS data, best time to go, a nearby shop under One Nation One Ration Card, complaints with 7-day escalation, transparency page</li>
-        <li><b>Level 1, a willing dealer or volunteer:</b> time-slot tokens with half of every window kept for walk-ins, dealer updates by one call or by voice, "rice arrived" broadcast</li>
-        <li><b>Level 2, the department joins:</b> ePoS feed and card lookups (simulated today)</li>
+      <h3>A ward first</h3>
+      <ul>
+        <li><b>Ward:</b> 10 shops, 3 months, SHG volunteers</li>
+        <li><b>City:</b> department agreement</li>
+        <li><b>State:</b> one new pack</li>
       </ul>
     </div>
-    <div>
-      <h3>One ward to a state</h3>
-      <ul class="small">
-        <li><b>Ward:</b> 10 Hyderabad shops, 3 months, with NGO or SHG volunteers; posters with the number at the shop, dealer word of mouth, SHG meetings</li>
-        <li><b>City:</b> department agreement, an Indian toll-free number, weekly metrics review</li>
-        <li><b>State, then the next:</b> one new state pack, phrases checked by native speakers</li>
-        <li><b>Pilot targets</b> (Round 1, tracked live on the metrics page): booked families served within 20 minutes of their slot, 30% booking adoption by month 3, half as many wasted trips, 85% of calls completed by voice alone, every complaint resolved within 7 days</li>
-      </ul>
+    <div class="box">
+      <h3>Adoption estimate</h3>
+      <p class="big">[[WARD_BOOKING]]</p>
+      <p>families booking in the ward by month 3 (<span class="verify">to verify</span>)</p>
     </div>
   </div>
-  <span class="brand">Ration Bolo</span><span class="num">8</span>
+  <p class="note">[[CARDS_PER_SHOP]] cards per shop (6.5–8.4 lakh cards ÷ ~650 shops) × 10 shops × 30% booking, the pilot target. Assumptions <span class="verify">to verify</span>: cards spread evenly, 30% adoption, a dealer or volunteer at each shop.</p>
+  <span class="brand">Ration Bolo</span><span class="num">7</span>
 </section>
 
 <section class="slide">
   <p class="section">C · Technical depth and relevance</p>
   <h2>Tech stack and why</h2>
   <div class="cols">
-    <ul class="small">
-      <li><b>Three channels, one engine:</b> Twilio Voice calls, Twilio WhatsApp voice notes and a web call simulator are thin wrappers around one channel-independent dialogue engine.</li>
-      <li><b>Speech:</b> ffmpeg turns any audio into 16 kHz WAV; Wispr Flow or Sarvam AI only turn audio into text; Sarvam Bulbul voices the replies, cached by text.</li>
-      <li><b>Deterministic core:</b> keyword and fuzzy matching (rapidfuzz) from the state pack; a slot and queue engine; complaints with escalation; reminders stored in the database.</li>
-      <li><b>One FastAPI container,</b> SQLite locally and PostgreSQL in production, {{APP_LINES}} lines of application code; every outside service behind an interface with a mock and a real adapter; starts with no keys.</li>
-    </ul>
+    <div>
+      <h3>How it works</h3>
+      <ul>
+        <li>Call, WhatsApp or web: one engine</li>
+        <li>Speech engines write words; rules decide</li>
+        <li>A mock for every service; no keys needed</li>
+      </ul>
+    </div>
     <div class="box">
-      <h3>Code decides, a model may only help</h3>
-      <ul class="small">
-        <li>An optional language-model fallback maps unclear words to one intent from a closed list, only when the rules are unsure</li>
-        <li>It never writes a reply, computes a wait, slot, entitlement or token, or sees card or phone numbers</li>
-        <li>An invalid or slow answer (over 2.5 s) leads to a clarifying question; every action still needs a spoken yes</li>
-        <li>Off by default; [[FALLBACK_STATUS]]</li>
+      <h3>Core task, by voice</h3>
+      <ul>
+        <li>"Biyyam vachaya?" → yes, 24 kg</li>
+        <li>"Repu 10:20 ki?" → yes → B-036</li>
+        <li>Telugu, Hindi, Urdu, English, mixed</li>
       </ul>
     </div>
   </div>
+  <p class="note">One FastAPI container, {{APP_LINES}} lines of application code. Speech: Wispr Flow, Sarvam; reply voice: Sarvam Bulbul.</p>
+  <span class="brand">Ration Bolo</span><span class="num">8</span>
+</section>
+
+<section class="slide">
+  <p class="section">C · Technical depth and relevance</p>
+  <h2>What we built ourselves: not a chatbot</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Slot engine:</b> half of each window for walk-ins</li>
+      <li><b>Shop levels 0–2:</b> works with no partner</li>
+      <li><b>Report trust:</b> 2 phones agree, reports fade</li>
+    </ul>
+    <ul>
+      <li><b>Public sales data:</b> best time, nearby shop</li>
+      <li><b>Fallback ladder</b> with circuit breakers</li>
+      <li><b>Code decides:</b> a language model only picks an intent</li>
+    </ul>
+  </div>
+  <p class="note">Every turn is shown live on /how-it-decides: what was heard, the rule that decided, the reply.</p>
   <span class="brand">Ration Bolo</span><span class="num">9</span>
-</section>
-
-<section class="slide">
-  <p class="section">C · Technical depth and relevance</p>
-  <h2>The fallback ladder: never strand the caller</h2>
-  <div class="flow">
-    <p><span class="c">Hearing:</span> Wispr Flow → Sarvam after two failures → browser speech or keypad / numbered menu → polite end with a text summary</p>
-    <p><span class="c">Understanding:</span> state-pack rules → language model on a closed list (optional) → ask again with two short examples</p>
-    <p><span class="c">Speaking:</span> Sarvam Bulbul voice → Twilio &lt;Say&gt; or pre-generated prompts → browser voice</p>
-    <p><span class="c">Knowing the shop:</span> department ePoS → dealer → cardholder reports → public sales data → "no recent reports" plus best-time advice, never a guess</p>
-    <p><span class="c">Messaging:</span> SMS / WhatsApp, with every message kept in an outbox</p>
-  </div>
-  <div class="cols" style="margin-top:0.2in">
-    <div class="box">
-      <h3>Circuit breakers</h3>
-      <p class="small">After 3 failures in 60 seconds a provider is skipped for 2 minutes and the next one is used in the same turn; the caller sees one short notice; <code>/api/status</code> shows live, degraded or off.</p>
-    </div>
-    <div class="box">
-      <h3>Seen live</h3>
-      <p class="small"><code>/how-it-decides</code> draws this ladder with each provider's live status, next to your last call turn by turn: what was heard, the intent, the data read, the rule applied, the reply and its timing.</p>
-    </div>
-  </div>
-  <span class="brand">Ration Bolo</span><span class="num">10</span>
-</section>
-
-<section class="slide">
-  <p class="section">C · Technical depth and relevance</p>
-  <h2>Rules decide, in plain words</h2>
-  <ul class="small">
-    <li><b>Slot engine:</b> 20-minute windows; half of every window kept for walk-ins; one booking per card per month; more than 10 minutes late joins the walk-in line; booked and walk-in families served alternately; booking pauses on stock-out or machine down, and the caller is offered a nearby open shop.</li>
-    <li><b>Confirmation before saving:</b> card digits, kilos and times are read back; nothing is booked, cancelled, complained or changed without a spoken yes, including the dealer's own voice updates.</li>
-    <li><b>Report trust:</b> believed when 2 phones agree within 45 minutes or the dealer or a volunteer says it; weight halves every 30 minutes; ignored after 3 hours; outliers above 3× the median dropped; one vote per phone per hour.</li>
-    <li><b>Grievance:</b> helpline handoff only after a yes, or a prepared complaint; reference capture; reminder and district escalation after 7 days, the national portal after 14 more.</li>
-    <li><b>Closed-shop honesty:</b> a closed shop is never offered with a current wait; advice times are spoken as parts of the day; every status names its source and age.</li>
-    <li><b>Voice budget:</b> one status warning per call, at most one advice sentence, at most two sentences before the closing question.</li>
-  </ul>
-  <span class="brand">Ration Bolo</span><span class="num">11</span>
 </section>
 
 <section class="slide">
   <p class="section">C · Technical depth and relevance</p>
   <h2>Measured, not claimed</h2>
   <div class="kpis">
-    <div class="kpi"><div class="v">[[CORPUS_ACCURACY]]</div><div class="l">off-script accuracy, rules only ([[CORPUS_IN_SCOPE]] of [[CORPUS_SIZE]] utterances in scope; target 90%)</div></div>
-    <div class="kpi"><div class="v">[[HELDOUT_ACCURACY]]</div><div class="l">held-out set, chosen before any fixes (target 90%: [[HELDOUT_MET]])</div></div>
-    <div class="kpi"><div class="v">[[WRONG_ACTIONS]]</div><div class="l">wrong actions on the whole corpus (target 0); each still needs a spoken yes</div></div>
-    <div class="kpi"><div class="v">[[LOADTEST_P95]]</div><div class="l">p95 reply, 30 callers for 3 minutes, [[LOADTEST_ERRORS]] errors (target under 800 ms: [[LOADTEST_MET]])</div></div>
+    <div class="kpi"><p class="big">[[CORPUS_ACCURACY]]</p><p>off-script, rules</p></div>
+    <div class="kpi"><p class="big">[[HELDOUT_ACCURACY]]</p><p>held-out, rules</p></div>
+    <div class="kpi"><p class="big">[[WRONG_ACTIONS]]</p><p>wrong actions</p></div>
+    <div class="kpi"><p class="big">[[LOADTEST_P95]]</p><p>p95 under load</p></div>
   </div>
-  <div class="cols">
-    <ul class="small">
-      <li><b>Corpus:</b> written the way people really speak: English, Hindi and Hinglish, Telugu and Tenglish, Urdu-flavoured Hindi, and hard cases (speech-to-text errors, fillers, corrections, two requests in one sentence, out-of-scope questions). Before the fixes: [[BASELINE_ACCURACY]].</li>
-      <li><b>By language:</b> [[BY_LANGUAGE]].</li>
-      <li><b>Language-model fallback:</b> [[FALLBACK_RESULT]].</li>
-    </ul>
-    <ul class="small">
-      <li><b>{{UNIT_TESTS}} unit tests and {{E2E_FLOWS}} browser flows</b> pass, with {{ACCEPTANCE_CHECKS}} acceptance checks, WCAG 2.2 AA (axe) checks, PostgreSQL and fresh-clone checks in CI.</li>
-      <li><b>Reliability:</b> per-visitor demo sessions, so mentors never see each other's tokens; circuit breakers; a watchdog script for the live link.</li>
-      <li>All numbers are computed by the build (<code>make numbers</code>) and shown live on <code>/how-it-decides</code>; misses are reported, not hidden.</li>
-    </ul>
-  </div>
+  <ul>
+    <li>With the language-model fallback: [[FALLBACK_SHORT]]</li>
+    <li>{{UNIT_TESTS}} unit tests, {{E2E_FLOWS}} browser flows, WCAG 2.2 AA, in CI</li>
+  </ul>
+  <p class="note">[[CORPUS_SIZE]] sentences written the way people speak; held-out set chosen before any fixes. By language: [[BY_LANGUAGE]]. Load: 30 callers for 3 minutes.</p>
+  <span class="brand">Ration Bolo</span><span class="num">10</span>
+</section>
+
+<section class="slide">
+  <p class="section">D · Risks and challenges</p>
+  <h2>Risks, and the fallback plan for each</h2>
+  <table>
+    <tr><th>Risk</th><th>Fallback plan</th></tr>
+    <tr><td>API cost, outages</td><td>Swappable providers, cached audio</td></tr>
+    <tr><td>Speech accuracy</td><td>Read-back, spoken yes, keypad</td></tr>
+    <tr><td>Consent, privacy</td><td>Opt-in, one-time code, last digits only</td></tr>
+    <tr><td>Government data</td><td>Level 0: reports, public data</td></tr>
+    <tr><td>Dealer resistance</td><td>Volunteers; no dealer needed</td></tr>
+    <tr><td>Misuse</td><td>Reports can be wrong or gamed: 2 phones agree</td></tr>
+  </table>
+  <span class="brand">Ration Bolo</span><span class="num">11</span>
+</section>
+
+<section class="slide">
+  <p class="section">D · Risks and challenges</p>
+  <h2>What we don't know yet</h2>
+  <ul>
+    <li>Speech accuracy for elderly callers: unproven until a pilot</li>
+    <li>Held-out [[HELDOUT_ACCURACY]] with rules alone (90%: [[HELDOUT_MET]])</li>
+    <li>Load p95 [[LOADTEST_P95]] against 800 ms</li>
+    <li>Whether dealers and departments adopt it</li>
+    <li>Level 0 is information, not enforcement</li>
+  </ul>
+  <p class="note">Trips avoided, wage lost per trip, queue hours saved and the price per shop: all <span class="verify">to verify</span>.</p>
   <span class="brand">Ration Bolo</span><span class="num">12</span>
 </section>
 
 <section class="slide">
-  <p class="section">D · Risks and challenges</p>
-  <h2>Risks and limits, stated honestly (1/2)</h2>
-  <table class="small">
-    <tr><th>Risk</th><th>How we handle it</th><th>Status</th></tr>
-    <tr><td><b>Government data access, slow procurement</b></td><td>Level 0 works without it; the state-data adapter is ready for the ePoS feed; start with a ward pilot funded by an NGO or CSR partner and take the evidence to the department</td><td class="st"><span class="built">Built</span>; ePoS feed needs an agreement</td></tr>
-    <tr><td><b>Dealer resistance</b></td><td>No dealer needed at Level 0; volunteer mode; incentives (phone line, voice updates, "rice arrived" broadcast, "Fair shop" badge); transparency page for vigilance committees</td><td class="st"><span class="built">Built</span></td></tr>
-    <tr><td><b>Speech accuracy: elderly callers, dialects, noisy shops</b></td><td>Read-back and spoken yes before saving; second engine; keypad and menu; clarifying questions with examples; off-script corpus; voice success on the metrics page. Unproven until piloted</td><td class="st"><span class="built">Built</span>; held-out target not met yet</td></tr>
-    <tr><td><b>Misuse: fake reports, booking abuse</b></td><td>Cardholder reports can be wrong or gamed: 2-phone agreement, decay, outlier rejection, reliability weights, source and age on every status; one booking per card per month, late rule, half of each window for walk-ins</td><td class="st"><span class="built">Built</span></td></tr>
-    <tr><td><b>Privacy</b></td><td>Names never spoken; last digits only; phones masked; audio deleted after transcription; salted phone hashes; digits masked in decision traces; "fewer than 5" on public pages; DPDP Act, 2023</td><td class="st"><span class="built">Built</span></td></tr>
-  </table>
+  <p class="section">Live demo</p>
+  <h2>What we will show, live</h2>
+  <ol>
+    <li>Lakshmi books a slot in Telugu, by voice: B-036</li>
+    <li>She changes it by voice, and cuts a reply short</li>
+    <li>Dealer says "Machine down" → she gets a nearby open shop</li>
+    <li>"How it decides": every turn explained</li>
+  </ol>
+  <p class="note">Try it yourself: Ravi (English), Salma (Hindi), Ramu (a shop with no partner).</p>
   <span class="brand">Ration Bolo</span><span class="num">13</span>
 </section>
 
 <section class="slide">
-  <p class="section">D · Risks and challenges</p>
-  <h2>Third-party dependencies: cost and availability risks</h2>
-  <table class="small">
-    <tr><th>Risk</th><th>How we handle it</th><th>Status</th></tr>
-    <tr><td><b>Provider cost and outages</b> (Wispr Flow, Sarvam AI, Twilio)</td><td>Every provider behind an interface, swappable by a setting; fallback ladder; circuit breakers; reply audio cached by text; one speech request per sentence; no AI cost per decision</td><td class="st"><span class="built">Built</span></td></tr>
-    <tr><td><b>Phone numbers, toll-free, DLT for SMS</b></td><td>Pilot on a Twilio number (an international call for Indian callers); Exotel adapter stub for an Indian toll-free number (needs KYC); WhatsApp confirmations until DLT registration</td><td class="st"><span class="built">Stub built</span>; <span class="todo">paperwork to do</span></td></tr>
-    <tr><td><b>Language-model risk</b></td><td>Optional, off by default; closed intent list; numbers masked; validated, 2.5 s timeout; same read-back and yes; code decides</td><td class="st"><span class="built">Built</span></td></tr>
-    <tr><td><b>Level 0 is information, not enforcement</b></td><td>Says so; best time to go and a nearby shop instead of a guaranteed slot. Complaints still depend on officials acting: we track, escalate and publish the patterns</td><td class="st"><span class="built">Built</span></td></tr>
-    <tr><td><b>Public PDS data formats differ by state</b></td><td>Configurable adapter that fails safely ("unavailable") and never blocks a call; each state's format to be confirmed</td><td class="st"><span class="built">Built</span>; format to confirm</td></tr>
-    <tr><td><b>Portability</b></td><td>Depends on the state's ePoS and the card's eligibility: nearby suggestions say "usually" and never promise the other shop will serve</td><td class="st"><span class="built">Built</span></td></tr>
-  </table>
-  <span class="brand">Ration Bolo</span><span class="num">14</span>
-</section>
-
-<section class="slide">
-  <p class="section">What is real, what is simulated</p>
-  <h2>Working today</h2>
-  <div class="cols">
-    <ul class="small">
-      <li><b>Real:</b> the dialogue engine and every rule, shop levels, report trust, best-time advice, nearby-shop ranking, grievance escalation, the transparency page, cancel and change a slot by voice, dealer voice updates with read-back, and live speech on the live link.</li>
-      <li><b>Simulated and labelled "Demo data":</b> shops and people, the department ePoS feed and card database, public PDS sales (a fixture), and seeded cardholder reports.</li>
-      <li><b>Also built:</b> Tamil Nadu draft pack; phone-link verification by a one-time code; Exotel adapter stub; multi-shop admin with CSV import of shops and cards; WCAG 2.2 AA checks on every page.</li>
-    </ul>
-    <div class="box">
-      <h3>Try it in two minutes</h3>
-      <ul class="small">
-        <li>Lakshmi (Telugu), Salma (Hindi), Ravi (English), Ramu and Imran (Level 0 shop)</li>
-        <li>"Maa shop ki biyyam vachaya?" · "Kitne log hain?" · "Book a slot tomorrow morning" · "time maarchandi" · "I got only 15 kilos"</li>
-        <li>Dealer dashboard: "Machine down", then yes; call again and take the nearby shop</li>
-        <li>Open <code>/how-it-decides</code> and <code>/shop/112</code></li>
-      </ul>
-    </div>
-  </div>
-  <span class="brand">Ration Bolo</span><span class="num">15</span>
-</section>
-
-<section class="slide">
   <h2>The ask</h2>
-  <ul class="lead">
-    <li>One ward in Hyderabad: 10 shops, 3 months, with a department, CSR or NGO partner</li>
-    <li>Introductions to state Civil Supplies Departments and to telephony partners (Indian toll-free number, DLT)</li>
-    <li>Native speakers and SHG volunteers for the pilot ward</li>
+  <ul>
+    <li>One Hyderabad ward: 10 shops, 3 months</li>
+    <li>Introductions to Civil Supplies Departments</li>
+    <li>Native speakers and SHG volunteers</li>
   </ul>
-  <p class="lead" style="margin-top:0.4in"><b>Ration Bolo: ask by voice, stop waiting in line.</b></p>
-  <p class="small">Live demo [Railway URL — add before submitting] · Video [YouTube link — add before submitting] · Code github.com/sandeep-sakilam/ration-bolo · build {{COMMIT}}</p>
-  <span class="num">16</span>
+  <p class="lead gap"><b>Ration Bolo: ask by voice, stop waiting in line.</b></p>
+  <p class="note">Live: [Railway URL — add before submitting] · Code: github.com/sandeep-sakilam/ration-bolo</p>
+  <span class="num">14</span>
 </section>
 
 </body>

@@ -12,7 +12,7 @@ National Food Security Act. Families arrive early, wait for hours and are often 
 | --- | --- |
 | **Live demo** | https://ration-bolo-production.up.railway.app |
 | **Demo video** | https://youtu.be/NtjL8DGQeFY |
-| **Pitch deck** | [docs/Ration-Bolo-Deck.pdf](docs/Ration-Bolo-Deck.pdf) (jury deck, built by `make deck` from computed numbers) · [3-minute pitch](docs/PITCH.md) · [jury Q&A prep](docs/QA_PREP.md) · [finale playbook](docs/FINALE.md) |
+| **Pitch deck** | [docs/Ration-Bolo-Deck.pptx](docs/Ration-Bolo-Deck.pptx) (PowerPoint for submission) and [PDF](docs/Ration-Bolo-Deck.pdf), both built by `make deck` from computed numbers · [Round 1 demo and Round 2 pitch scripts](docs/PITCH.md) · [jury Q&A prep](docs/QA_PREP.md) · [finale playbook](docs/FINALE.md) |
 
 Built for the Scaler × Wispr Flow "Build for Bharat" hackathon, Round 2 and the Round 3
 finale (theme: public infrastructure and civic services). Everything you see is fictional
@@ -158,10 +158,10 @@ app/       FastAPI app: dialogue, understanding, slots and queue, reminders, met
            whatsapp, messaging), static/ (pages)
 packs/     state packs (telangana.json, tamil_nadu.json) and schema.json
 tests/     unit tests; tests/e2e/ Playwright flows
-scripts/   check_fresh_clone.sh, build_deck.py, smoke_deploy.sh, smoke_real.py,
+scripts/   check_fresh_clone.sh, build_deck.py, build_pptx.py, smoke_deploy.sh, smoke_real.py,
            generate_prompts.py, count_loc.py
 docs/      DEPLOY.md, FINALE.md, ACCEPTANCE.md, ACCESSIBILITY.md, PITCH.md, QA_PREP.md,
-           deck.html, Ration-Bolo-Deck.pdf, jury/ (deck text sources), eval/ (corpus and load results)
+           deck.html, Ration-Bolo-Deck.pdf/.pptx, jury/ (deck text sources), eval/ (corpus and load results)
 ```
 
 ## What Sandeep must provide

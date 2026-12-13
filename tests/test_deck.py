@@ -17,9 +17,19 @@ spec.loader.exec_module(build_deck)
     "heading",
     [
         "Addressable market",
-        "Third-party dependencies: cost and availability risks",
         "Go-to-market plan",
         "Tech stack and why",
+        # finale checklist (organisers' rules, 13 Dec 2026)
+        "The user, and what a wasted trip costs",
+        "Evidence from real users",
+        "How people solve it today, and why they would switch",
+        "What makes it hard to copy",
+        "What we built ourselves: not a chatbot",
+        "Measured, not claimed",
+        "Risks, and the fallback plan for each",
+        "What we don't know yet",
+        "What we will show, live",
+        "The ask",
     ],
 )
 def test_faq_headings(heading: str) -> None:
@@ -28,7 +38,7 @@ def test_faq_headings(heading: str) -> None:
 
 def test_no_pin_and_finale_features_present() -> None:
     assert "1234" not in HTML and "PIN (demo)" not in HTML
-    for feature in ("Tamil Nadu", "one-time code", "Exotel", "CSV import", "WCAG 2.2 AA"):
+    for feature in ("Tamil Nadu", "one-time code", "WCAG 2.2 AA"):
         assert feature in HTML
 
 
@@ -63,9 +73,6 @@ def test_v3_risks_present() -> None:
     for risk in (
         "Level 0 is information, not enforcement",
         "can be wrong or gamed",
-        "Public PDS data formats differ",
-        "Portability",
-        "depend on officials",
     ):
         assert risk in HTML, risk
 
@@ -88,11 +95,11 @@ def _current_values() -> dict[str, str]:
     return {k: v for k, v in values.items() if k not in build_deck.VOLATILE}
 
 
-def test_check41_four_jury_sections_as_text_under_20_slides() -> None:
+def test_check41_four_jury_sections_as_text_at_most_14_slides() -> None:
     for section in JURY_SECTIONS:
         assert f'<p class="section">{section}</p>' in HTML, section
     slides = HTML.count('<section class="slide">')
-    assert slides < 20 and build_deck.MAX_PAGES < 20
+    assert slides <= 14 and build_deck.MAX_PAGES == 14
     pages, size = build_deck.check_limits(ROOT / "docs" / "Ration-Bolo-Deck.pdf")
     assert pages == slides and size <= 10 * 1024 * 1024
 
@@ -121,14 +128,35 @@ def test_check41_market_figures_not_in_spec_are_marked_to_verify() -> None:
     assert "₹" not in text.replace("(₹)", "")  # no rupee amount is quoted
 
 
-def test_pitch_fits_three_minutes_and_qa_has_20_questions() -> None:
+def _spoken_words(text: str) -> int:
+    import re
+
+    spoken = " ".join(line[1:] for line in text.splitlines() if line.startswith(">"))
+    return len(re.sub(r"\[[^\]]*\]", "", spoken).split())
+
+
+def test_pitch_has_round1_demo_and_round2_jury_versions_and_qa_has_20_questions() -> None:
     import re
 
     pitch = (ROOT / "docs" / "PITCH.md").read_text("utf-8")
-    spoken = " ".join(line[1:] for line in pitch.splitlines() if line.startswith(">"))
-    words = len(re.sub(r"\[[^\]]*\]", "", spoken).split())
-    assert 300 <= words <= 420, words
+    round1 = pitch[pitch.index("## Round 1") : pitch.index("### After the demo")]
+    answers = pitch[pitch.index("### After the demo") : pitch.index("## Round 2")]
+    round2 = pitch[pitch.index("## Round 2") : pitch.index("### 3:00–6:00")]
+    demo = round2[round2.index("Live demo, inside the pitch") : round2.index("### 1:45")]
+    # Round 1: the core task live, then the strongest feature, within 2-3 minutes.
+    assert "Complete the core task, live" in round1 and "strongest feature" in round1
+    assert 120 <= _spoken_words(round1) <= 390, _spoken_words(round1)
+    # Three likely questions with about 20-second answers.
+    questions = re.findall(r"^\*\*Q\d\. (.+?)\*\*$", answers, flags=re.M)
+    assert len(questions) == 3
+    assert any("build" in q for q in questions) and any("fail" in q for q in questions)
+    assert any("user" in q for q in questions)
+    for part in answers.split("**Q")[1:]:
+        assert _spoken_words(part) <= 60
+    # Round 2: at most 3 minutes of pitch with a 60-75 second live demo inside it.
+    assert "60–75 seconds" in round2 and "6 minutes" in round2
+    assert 150 <= _spoken_words(round2) <= 400 and _spoken_words(demo) <= 175
     for criterion in ("criterion 1", "criterion 2", "criterion 3", "criterion 4"):
-        assert criterion in pitch
+        assert criterion in round2
     qa = (ROOT / "docs" / "QA_PREP.md").read_text("utf-8")
     assert len(re.findall(r"^\*\*\d+\. ", qa, flags=re.M)) == 20

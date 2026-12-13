@@ -5,3 +5,4 @@ pytest==9.2.0
 playwright==1.65.2
 types-jsonschema==4.26.0.20261006
 axe-playwright-python==0.1.9
+python-pptx==1.0.2

@@ -1,6 +1,6 @@
 PY ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)
 
-.PHONY: install lint format-check format typecheck test check e2e test-pg run docker-up fresh-clone-check test-pg acceptance loc e2e-pg deck offscript loadtest numbers
+.PHONY: pptx install lint format-check format typecheck test check e2e test-pg run docker-up fresh-clone-check test-pg acceptance loc e2e-pg deck offscript loadtest numbers
 
 install:
 	$(PY) -m pip install -r requirements-dev.txt
@@ -50,8 +50,12 @@ E2E_DATABASE_URL ?= postgresql://rb:rb@localhost:5432/rb_e2e
 e2e-pg:
 	E2E_DATABASE_URL=$(E2E_DATABASE_URL) $(PY) -m pytest tests/e2e -o addopts="-q"
 
-deck:
+deck:  ## jury deck: PDF and PowerPoint from docs/deck.html and app/numbers.json
 	$(PY) scripts/build_deck.py
+	$(PY) scripts/build_pptx.py
+
+pptx:  ## jury deck as PowerPoint only: docs/Ration-Bolo-Deck.pptx
+	$(PY) scripts/build_pptx.py
 
 offscript:  ## off-script understanding report (F49): docs/eval/OFFSCRIPT.md
 	$(PY) scripts/offscript.py
