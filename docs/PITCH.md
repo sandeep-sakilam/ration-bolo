@@ -45,7 +45,7 @@ Who it is for, in one line: the NFSA cardholder who cannot read an app but can a
 > 80.2% on a held-out set, 3 wrong actions, each still stopped by the
 > spoken yes. We are short of our 90% held-out target, and the page says so. If a speech provider
 > fails, the next takes over in the same turn. Under load, p95 is 818 ms.
-> 377 tests and 41 acceptance checks run on every change.
+> 378 tests and 41 acceptance checks run on every change.
 
 ## 2:20–3:00 · Risks and how we handle them (jury criterion 4)
 

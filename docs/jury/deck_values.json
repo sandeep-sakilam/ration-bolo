@@ -1,6 +1,6 @@
 {
  "ACCEPTANCE_CHECKS": "41",
- "UNIT_TESTS": "377",
+ "UNIT_TESTS": "378",
  "E2E_FLOWS": "37",
  "PACK_COUNT": "2",
  "LANGUAGE_COUNT": "5",
@@ -12,7 +12,7 @@
  "WRONG_ACTIONS": "3",
  "BASELINE_ACCURACY": "49.9% with 44 wrong actions",
  "BY_LANGUAGE": "English 96.7% · hard cases 88.1% · Hindi 91.1% · Telugu 94.3% · Urdu 97.6%",
- "FALLBACK_RESULT": "not run in this build: no API key in the build session, so 0 paid requests were made",
+ "FALLBACK_RESULT": "not run in this build: no API key in the build session, so 44 paid requests were made",
  "FALLBACK_STATUS": "built and tested with a mock; not yet evaluated with the real provider",
  "LOADTEST_P95": "818 ms",
  "LOADTEST_ERRORS": "0",
