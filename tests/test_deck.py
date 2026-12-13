@@ -129,7 +129,7 @@ def test_check41_market_figures_not_in_spec_are_marked_to_verify() -> None:
     # they come from (wages and auto fares told to us), never as market figures.
     for slide in text.split('<section class="slide">'):
         if "₹" in slide.replace("(₹)", ""):
-            assert "From 5 conversations" in slide
+            assert "From 5 conversations" in slide or "Sarvam's published prices" in slide
 
 
 def _spoken_words(text: str) -> int:

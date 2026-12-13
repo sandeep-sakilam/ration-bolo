@@ -14,6 +14,7 @@
  "PITCH_TARGET": "With the language-model fallback, held-out reaches 90.1%.",
  "BASELINE_ACCURACY": "49.9% with 44 wrong actions",
  "BY_LANGUAGE": "English 96.7% · hard cases 88.1% · Hindi 94.3% · Telugu 94.3% · Urdu 97.6%",
+ "BY_LANGUAGE_SHORT": "English 97% · hard cases 88% · Hindi 94% · Telugu 94% · Urdu 98%",
  "FALLBACK_RESULT": "95.9% with it (held-out 90.1%, 0 wrong actions), used on 14.3% of turns, added p95 381 ms, 81 real requests",
  "FALLBACK_SHORT": "held-out 90.1%, 0 wrong actions",
  "FALLBACK_HELDOUT": "90.1%",

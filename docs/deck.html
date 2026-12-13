@@ -166,25 +166,26 @@
 <section class="slide">
   <p class="section">C · Technical depth and relevance</p>
   <h2>Tech stack and why</h2>
+  <p class="lead">Voice → text (API) → our rules decide → spoken yes → voice (API)</p>
   <div class="cols">
-    <div>
-      <h3>How it works</h3>
+    <div class="box">
+      <h3>The APIs</h3>
       <ul>
-        <li>Call, WhatsApp or web: one engine</li>
-        <li>Speech engines write words; rules decide</li>
-        <li>A mock for every service; no keys needed</li>
+        <li>Speech to text: Sarvam</li>
+        <li>Text to voice: Sarvam Bulbul</li>
+        <li>Unclear phrase → one intent</li>
       </ul>
     </div>
     <div class="box">
-      <h3>Core task, by voice</h3>
+      <h3>We built</h3>
       <ul>
-        <li>"Biyyam vachaya?" → yes, 24 kg</li>
-        <li>"Repu 10:20 ki?" → yes → B-036</li>
-        <li>Telugu, Hindi, Urdu, English, mixed</li>
+        <li>Understanding in 4 languages, mixed</li>
+        <li>Slot, queue and booking rules</li>
+        <li>Levels, reports, fallbacks</li>
       </ul>
     </div>
   </div>
-  <p class="note">One FastAPI container, {{APP_LINES}} lines of application code. Speech: Sarvam (live), Wispr Flow (built, key optional); reply voice: Sarvam Bulbul.</p>
+  <p class="note">{{APP_LINES}} lines of our own code, {{UNIT_TESTS}} tests, one FastAPI container. Wispr Flow is wired in as an optional speech engine. The language model is used only when the rules are unsure.</p>
   <span class="brand">Ration Bolo</span><span class="num">8</span>
 </section>
 
@@ -218,9 +219,9 @@
   </div>
   <ul>
     <li>30 callers at once for 3 minutes: 0 errors, p95 [[LOADTEST_P95]]</li>
-    <li>{{UNIT_TESTS}} unit tests, {{E2E_FLOWS}} browser flows, WCAG 2.2 AA, in CI</li>
+    <li>Her language: [[BY_LANGUAGE_SHORT]]</li>
   </ul>
-  <p class="note">[[CORPUS_SIZE]] sentences written the way people speak; held-out set chosen before any fixes. By language: [[BY_LANGUAGE]].</p>
+  <p class="note">[[CORPUS_SIZE]] sentences written the way people speak; held-out set chosen before any fixes. {{UNIT_TESTS}} unit tests, {{E2E_FLOWS}} browser flows, WCAG 2.2 AA, in CI.</p>
   <span class="brand">Ration Bolo</span><span class="num">10</span>
 </section>
 
@@ -228,14 +229,15 @@
   <p class="section">D · Risks and challenges</p>
   <h2>Risks, and the fallback plan for each</h2>
   <table>
-    <tr><th>Risk</th><th>Fallback plan</th></tr>
-    <tr><td>API cost, outages</td><td>Swappable providers, cached audio</td></tr>
-    <tr><td>Speech accuracy</td><td>Read-back, spoken yes, keypad</td></tr>
-    <tr><td>Consent, privacy</td><td>Opt-in, one-time code, last digits only</td></tr>
-    <tr><td>Government data</td><td>Level 0: reports, public data</td></tr>
-    <tr><td>Dealer resistance</td><td>Volunteers; no dealer needed</td></tr>
-    <tr><td>Misuse</td><td>Reports can be wrong or gamed: 2 phones agree</td></tr>
+    <tr><th>Risk</th><th>Fallback plan (all built)</th></tr>
+    <tr><td>API cost</td><td>~₹2.50 a call; cached replies</td></tr>
+    <tr><td>API outage</td><td>Next engine; keypad</td></tr>
+    <tr><td>Accuracy</td><td>Read-back, spoken yes</td></tr>
+    <tr><td>Consent, privacy</td><td>Last 4 digits, audio deleted</td></tr>
+    <tr><td>No government data</td><td>Level 0 reports</td></tr>
+    <tr><td>Dealers, misuse</td><td>Volunteers; 2 phones agree</td></tr>
   </table>
+  <p class="note">Call cost from Sarvam's published prices: speech ₹30 an hour, voice ₹30 per 10,000 characters, about 2 minutes a call. Telephony and SMS cost <span class="verify">to verify</span>. Reports can be wrong or gamed, so 2 phones must agree; phones are linked by one-time code. Each fallback has a second step (Q&amp;A).</p>
   <span class="brand">Ration Bolo</span><span class="num">11</span>
 </section>
 
@@ -243,27 +245,28 @@
   <p class="section">D · Risks and challenges</p>
   <h2>What we don't know yet</h2>
   <ul>
-    <li>Speech accuracy for elderly callers: unproven until a pilot</li>
-    <li>Held-out [[HELDOUT_ACCURACY]] with rules alone (90%: [[HELDOUT_MET]])</li>
-    <li>Cost per call at real volume</li>
-    <li>Time for a toll-free number and SMS (DLT) approval</li>
+    <li>Real use vs intent: 5 said yes, 1 tried it</li>
+    <li>Accuracy on real calls, noisy queues, elderly callers</li>
+    <li>Telephony and SMS cost at volume</li>
+    <li>Time for toll-free and SMS (DLT) approval</li>
+    <li>Who pays first, and the price</li>
     <li>Level 0 is information, not enforcement</li>
-    <li>Whether dealers and departments adopt it</li>
-      </ul>
-  <p class="note">Trips avoided, wage lost per trip, queue hours saved and the price per shop: all <span class="verify">to verify</span>.</p>
+  </ul>
+  <p class="note">Measured so far: off-script [[CORPUS_ACCURACY]] with rules, held-out [[HELDOUT_ACCURACY]] (90%: [[HELDOUT_MET]]). Trips avoided and hours saved: <span class="verify">to verify</span> in the pilot.</p>
   <span class="brand">Ration Bolo</span><span class="num">12</span>
 </section>
 
 <section class="slide">
   <p class="section">Live demo</p>
   <h2>What we will show, live</h2>
-  <ol>
-    <li>Lakshmi books a slot in Telugu, by voice: B-036</li>
-    <li>She changes it by voice, and cuts a reply short</li>
-    <li>Dealer says "Machine down" → she gets a nearby open shop</li>
-    <li>"How it decides": every turn explained</li>
-  </ol>
-  <p class="note">Try it yourself: Ravi (English), Salma (Hindi), Ramu (a shop with no partner).</p>
+  <table>
+    <tr><th>She says</th><th>It answers</th></tr>
+    <tr><td>"Avunu"</td><td>Card by last 4 digits, no name</td></tr>
+    <tr><td>"Biyyam vachaya?"</td><td>Yes, 24 kg for 4</td></tr>
+    <tr><td>"Entha mandi unnaru?"</td><td>18 ahead, ~36 minutes</td></tr>
+    <tr><td>"Repu poddhuna book cheyyandi"</td><td>"10:20, sare na?" → "Avunu" → B-036</td></tr>
+  </table>
+  <p class="note">One mic press, then hands-free; she can interrupt; nothing saved without a spoken yes. Then: dealer says "Machine down" → she hears a nearby open shop. Try Ravi (English), Salma (Hindi), Ramu (no partner).</p>
   <span class="brand">Ration Bolo</span><span class="num">13</span>
 </section>
 
