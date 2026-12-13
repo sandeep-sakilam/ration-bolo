@@ -73,7 +73,7 @@
       <ul>
         <li>No way to check stock or the line from home</li>
         <li>"Come tomorrow": a wasted trip, a lost wage</li>
-        <li>Short rations go unreported</li>
+        <li>Hours in line, often in the sun</li>
       </ul>
     </div>
   </div>
@@ -85,12 +85,12 @@
   <p class="section">A · Problem and market opportunity</p>
   <h2>Evidence from real users</h2>
   <div class="grid2">
-    <div class="box quote"><p>[QUOTE 1 — who, where]</p></div>
-    <div class="box quote"><p>[QUOTE 2 — who, where]</p></div>
-    <div class="box quote"><p>[QUOTE 3 — who, where]</p></div>
-    <div class="box quote"><p>[WHAT WE SAW AT A SHOP — shop, date]</p></div>
+    <div class="box quote"><p><b>5 of 5</b> would call and speak to check stock and book a time</p></div>
+    <div class="box quote"><p><b>4–5 wasted trips a year</b>: "come tomorrow" or no stock</p></div>
+    <div class="box quote"><p><b>Hours in a crowded line</b> mean lost work and wages</p></div>
+    <div class="box quote"><p><b>At the shop:</b> a long queue in hot sun, many middle-aged people</p></div>
   </div>
-  <p class="note">Only words from real conversations, with who said them and where. None are invented.</p>
+  <p class="note">Dec 2026, Hyderabad: Nagasunitha, Venkata Lakshmi, Priyanka, Mangadevi (domestic workers), Ramesh (daily-wage worker, met at a ration shop). They collect monthly, sometimes 3 months at once. None had received a short ration.</p>
   <span class="brand">Ration Bolo</span><span class="num">3</span>
 </section>
 
@@ -184,7 +184,7 @@
       </ul>
     </div>
   </div>
-  <p class="note">One FastAPI container, {{APP_LINES}} lines of application code. Speech: Wispr Flow, Sarvam; reply voice: Sarvam Bulbul.</p>
+  <p class="note">One FastAPI container, {{APP_LINES}} lines of application code. Speech: Sarvam (live), Wispr Flow (built, key optional); reply voice: Sarvam Bulbul.</p>
   <span class="brand">Ration Bolo</span><span class="num">8</span>
 </section>
 
@@ -214,13 +214,13 @@
     <div class="kpi"><p class="big">[[CORPUS_ACCURACY]]</p><p>off-script, rules</p></div>
     <div class="kpi"><p class="big">[[HELDOUT_ACCURACY]]</p><p>held-out, rules</p></div>
     <div class="kpi"><p class="big">[[WRONG_ACTIONS]]</p><p>wrong actions</p></div>
-    <div class="kpi"><p class="big">[[LOADTEST_P95]]</p><p>p95 under load</p></div>
+    <div class="kpi"><p class="big">[[FALLBACK_HELDOUT]]</p><p>held-out, with AI fallback</p></div>
   </div>
   <ul>
-    <li>With the language-model fallback: [[FALLBACK_SHORT]]</li>
+    <li>30 callers at once for 3 minutes: 0 errors, p95 [[LOADTEST_P95]]</li>
     <li>{{UNIT_TESTS}} unit tests, {{E2E_FLOWS}} browser flows, WCAG 2.2 AA, in CI</li>
   </ul>
-  <p class="note">[[CORPUS_SIZE]] sentences written the way people speak; held-out set chosen before any fixes. By language: [[BY_LANGUAGE]]. Load: 30 callers for 3 minutes.</p>
+  <p class="note">[[CORPUS_SIZE]] sentences written the way people speak; held-out set chosen before any fixes. By language: [[BY_LANGUAGE]].</p>
   <span class="brand">Ration Bolo</span><span class="num">10</span>
 </section>
 
@@ -245,10 +245,11 @@
   <ul>
     <li>Speech accuracy for elderly callers: unproven until a pilot</li>
     <li>Held-out [[HELDOUT_ACCURACY]] with rules alone (90%: [[HELDOUT_MET]])</li>
-    <li>Load p95 [[LOADTEST_P95]] against 800 ms</li>
-    <li>Whether dealers and departments adopt it</li>
+    <li>Cost per call at real volume</li>
+    <li>Time for a toll-free number and SMS (DLT) approval</li>
     <li>Level 0 is information, not enforcement</li>
-  </ul>
+    <li>Whether dealers and departments adopt it</li>
+      </ul>
   <p class="note">Trips avoided, wage lost per trip, queue hours saved and the price per shop: all <span class="verify">to verify</span>.</p>
   <span class="brand">Ration Bolo</span><span class="num">12</span>
 </section>

@@ -16,6 +16,7 @@
  "BY_LANGUAGE": "English 96.7% · hard cases 88.1% · Hindi 94.3% · Telugu 94.3% · Urdu 97.6%",
  "FALLBACK_RESULT": "95.9% with it (held-out 90.1%, 0 wrong actions), used on 14.3% of turns, added p95 381 ms, 81 real requests",
  "FALLBACK_SHORT": "held-out 90.1%, 0 wrong actions",
+ "FALLBACK_HELDOUT": "90.1%",
  "FALLBACK_STATUS": "evaluated on the corpus with the real provider; LLM_FALLBACK=on turns it on",
  "LOADTEST_P95": "818 ms",
  "LOADTEST_ERRORS": "0",

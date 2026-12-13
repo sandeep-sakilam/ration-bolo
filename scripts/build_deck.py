@@ -133,6 +133,7 @@ def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
             if fb
             else "not yet evaluated"
         ),
+        "FALLBACK_HELDOUT": _pct(fb["heldout_accuracy"]) if fb else "not yet evaluated",
         "FALLBACK_STATUS": status,
         "LOADTEST_P95": f"{lt['p95_ms']} ms",
         "LOADTEST_ERRORS": str(lt["errors"]),
