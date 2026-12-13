@@ -259,7 +259,8 @@
           catch (e) { bubble("sys", `Error: ${e.message}`); }
           finally { setThinking(false); }
         };
-        state.recorder = rec; rec.start(); setListening(true, "Listening… tap again to send");
+        state.recorder = rec; rec.start(); setListening(true, "Listening… sends when you stop talking, or tap to send");
+        watchForSilence(stream, rec);
         setTimeout(() => { if (state.recorder === rec && rec.state === "recording") stopListening(); }, 15000);
       } catch (e) { micHelp(e && e.name); }
       return;
@@ -279,6 +280,50 @@
     r.onend = () => { setListening(false); if (!got) { /* nothing heard */ } };
     state.recognition = r; r.start();
     setListening(true, bargedIn ? `Stopped the reply. Listening (${state.browserLang})…` : `Listening (${state.browserLang})…`);
+  }
+
+  // End of speech: send by itself once the caller stops talking, so no second tap is needed.
+  // The first half second sets the room's noise floor; speech is well above it; after speech,
+  // 1.2 s below it sends. Nothing said for 8 s also sends (the server then hears nothing).
+  function watchForSilence(stream, rec) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    let ctx;
+    try {
+      ctx = new AC();
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const buf = new Float32Array(analyser.fftSize);
+      const started = Date.now();
+      const floorSamples = [];
+      let floor = 0, loudFrames = 0, spoke = false, quietSince = 0;
+      const done = () => { clearInterval(timer); try { ctx.close(); } catch (e) { /* ignore */ } };
+      const timer = setInterval(() => {
+        if (state.recorder !== rec || rec.state !== "recording") { done(); return; }
+        analyser.getFloatTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        const rms = Math.sqrt(sum / buf.length);
+        const now = Date.now();
+        if (now - started < 500) { floorSamples.push(rms); return; }
+        if (!floor) floor = Math.max(0.004, Math.min(...floorSamples, 0.05));
+        const loud = rms > Math.max(0.02, floor * 3);
+        const quiet = rms < Math.max(0.012, floor * 1.8);
+        loudFrames = loud ? loudFrames + 1 : 0;
+        if (loudFrames >= 2) spoke = true;
+        if (spoke && quiet) {
+          quietSince = quietSince || now;
+          if (now - quietSince >= 1200) { done(); stopListening(); }
+        } else if (!quiet) {
+          quietSince = 0;
+        }
+        if (!spoke && now - started > 8000) { done(); stopListening(); }
+      }, 100);
+    } catch (e) {
+      try { if (ctx) ctx.close(); } catch (err) { /* ignore */ }
+    }
   }
 
   function stopListening() {
@@ -479,8 +524,9 @@
     let downAt = 0;
     $("mic").addEventListener("pointerdown", (e) => {
       if ($("mic").disabled || e.button > 0) return;
+      if (state.listening) { downAt = 0; stopListening(); return; }  // tap while listening: send
       downAt = Date.now();
-      if (!state.listening) startListening();
+      startListening();
     });
     $("mic").addEventListener("pointerup", () => {
       if (downAt && Date.now() - downAt > 450 && state.listening) stopListening();  // held: send
