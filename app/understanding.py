@@ -376,9 +376,10 @@ def _ambiguous_statement(tokens: list[str], result: Understanding, pack: Pack, t
 
 
 def _question_wins_tie(tokens: list[str], result: Understanding, pack: Pack, t: float) -> None:
-    """An action and a question tied on the same words ("short ration"): the question is
+    """An action and a question tied on the same words ("ration aa gaya"): the question is
     answered and the action is not proposed (version 4 finale). A complaint that names the
-    kilos is never a tie."""
+    kilos, or a statement with a short-ration word ("less", "kam", "takkuva"), keeps the
+    complaint."""
     if not result.scores:
         return
     top = max(result.scores.values())
@@ -387,14 +388,30 @@ def _question_wins_tie(tokens: list[str], result: Understanding, pack: Pack, t: 
     if not questions:
         return
     lists = pack.raw["intents"]
+    short = bool(_spans(tokens, pack.raw.get("short_ration_markers", {}), 100.0))
+    asking = is_question(tokens, pack)
     asked: set[int] = set()
     for q in questions:
         asked |= _spans(tokens, lists.get(q, {}), t)
     for action in [k for k in tied if k in ACTION_INTENTS]:
-        if action == "complaint" and result.kilos is not None:
-            continue
+        if action == "complaint" and (result.kilos is not None or (short and not asking)):
+            continue  # a short ration is reported, still read back and saved only after a yes
         if _spans(tokens, lists.get(action, {}), t) & asked:
             del result.scores[action]
+
+
+def _short_ration_complaint(
+    scoring_tokens: list[str], tokens: list[str], result: Understanding, pack: Pack
+) -> None:
+    """ "dukaan wale ne kam chawal diya": a short ration is a complaint, not a stock question,
+    even when the grain words outscore the complaint words. Only for statements; the
+    complaint is still read back and saved only after a spoken yes (finale fix)."""
+    if "complaint" not in result.scores or "stock" not in result.scores:
+        return
+    if is_question(tokens, pack):
+        return
+    if _spans(scoring_tokens, pack.raw.get("short_ration_markers", {}), 100.0):
+        del result.scores["stock"]
 
 
 def _change_booking(tokens: list[str], pack: Pack, t: float) -> bool:
@@ -521,6 +538,7 @@ def _understand(text: str, pack: Pack) -> Understanding:
     specific = SPECIFIC_INTENTS & result.scores.keys()
     if specific and not (result.kilos is not None and "complaint" in result.scores):
         result.scores = {k: v for k, v in result.scores.items() if k in specific}
+    _short_ration_complaint(scoring_tokens, tokens, result, pack)
     _question_wins_tie(scoring_tokens, result, pack, t)
     if result.scores:
         priority = pack.raw["intent_priority"]

@@ -472,6 +472,16 @@
           "type": "string"
         }
       }
+    },
+    "short_ration_markers": {
+      "type": "object",
+      "description": "Short-ration words (\"less\", \"kam\", \"takkuva\"): with them a complaint beats a tied stock question, even without a number (finale fix)",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
     }
   }
 }

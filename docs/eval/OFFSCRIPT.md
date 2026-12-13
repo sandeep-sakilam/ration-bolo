@@ -9,7 +9,7 @@ Corpus: **572 utterances** (491 in scope, 81 out of scope or unclear). Held-out 
 | Run | In-scope accuracy | Held-out accuracy | Wrong actions | Out-of-scope handled safely | Turns needing fallback |
 | --- | --- | --- | --- | --- | --- |
 | Before the F49 fixes (same corpus, baseline) | 49.9% | 50.5% | 44 | – | – |
-| Rules only | 93.7% (460/491) | 83.2% | 0 | 78/81 | – |
+| Rules only | 94.1% (462/491) | 83.2% | 0 | 78/81 | – |
 | Rules + language-model fallback (last real run, 2026-12-13, rules as they were then) | 95.9% | 90.1% | 0 | – | 14.3% |
 
 **Targets (F49):** at least 90% in-scope accuracy overall and 85% in each language (met); zero wrong actions on the whole corpus (met) and the held-out set at the same level as the whole corpus (**not met**: see the failures list). A *wrong action* here means the rules picked an action intent (book, complaint, cancel, report, check-in) the caller did not mean. In the live dialogue every action is still read back and saved only after a spoken yes, so a wrong guess asks a wrong question but cannot save anything on its own.
@@ -22,7 +22,7 @@ Fallback adapter: **sarvam** (81 real requests, 0 failed or timed out). Sent to 
 
 | Language | Rules only | Rules + fallback |
 | --- | --- | --- |
-| English | 95.0% | 97.5% |
+| English | 96.7% | 97.5% |
 | Hard cases | 88.1% | 89.3% |
 | Hindi / Hinglish | 94.3% | 95.9% |
 | Telugu / Tenglish | 94.3% | 98.4% |
@@ -36,7 +36,7 @@ Fallback adapter: **sarvam** (81 real requests, 0 failed or timed out). Sent to 
 | book | 63 | 92.1% |
 | cancel_booking | 26 | 100.0% |
 | checkin | 18 | 88.9% |
-| complaint | 50 | 92.0% |
+| complaint | 50 | 96.0% |
 | end | 21 | 95.2% |
 | human | 24 | 87.5% |
 | info_about | 16 | 81.2% |
@@ -57,7 +57,6 @@ Fallback adapter: **sarvam** (81 real requests, 0 failed or timed out). Sent to 
 - stock → none: 5
 - info_about → none: 3
 - book → none: 2
-- complaint → stock: 2
 - report_stock_out → stock: 2
 - human → none: 2
 - report_stock_in → stock: 1
@@ -78,14 +77,12 @@ Fallback adapter: **sarvam** (81 real requests, 0 failed or timed out). Sent to 
 
 Slots (day, session, kilos, people) correct on 97.0% of the correctly understood utterances that carry them.
 
-## Every failure, rules only (31)
+## Every failure, rules only (29)
 
 | id | held-out | text | expected | predicted | wrong action |
 | --- | --- | --- | --- | --- | --- |
 | en-014 |  | is the dealer distributing this month | stock | none |  |
 | en-028 | yes | tomorrow after 4 o clock can i get a token | book | none |  |
-| en-040 |  | less ration they are giving every month | complaint | stock |  |
-| en-044 |  | short ration given to me | complaint | stock |  |
 | en-052 | yes | stock is completed nothing left | report_stock_out | stock |  |
 | en-076 | yes | is this the ration office | info_about | none |  |
 | hi-012 |  | hamare card pe kitna milega | stock | none |  |
