@@ -76,6 +76,21 @@ Languages, keywords, number words, reply phrases, entitlements, grievance contac
 
 ---
 
+## If the fallback fails too (answer in two beats: "First… If that fails too…")
+
+| If this happens | First (built) | If that fails too |
+| --- | --- | --- |
+| Sarvam gets costly or stops | Switch provider by a setting; Wispr Flow is wired in | Self-host an open-source Indian-language speech model |
+| The language model is slow or wrong | Optional: rules alone handle most turns | Ask again with two short examples |
+| Speech fails on a call | Second engine in the same turn | Keypad menu, then a polite end with a text summary |
+| No government data | Level 0: cardholder reports and public sales data | NGO or CSR funding for early wards |
+| Dealers resist | Volunteers and SHG members run the queue | The dealer gains a calmer queue and fewer fights |
+| People don't adopt | Dealer tokens for walk-ins; missed-call check-in | SHG and housing-society outreach |
+| Toll-free and SMS (DLT) approval is slow | WhatsApp voice notes and the web work meanwhile | A partner's existing number |
+| Fake reports or hoarded slots | Two phones must agree; one booking per card a month | Rate limits and dealer review |
+
+**Cost per call:** about ₹2.50 in AI before caching (Sarvam speech ₹30 an hour, voice ₹30 per 10,000 characters, about 2 minutes a call); about 15 calls a family a year is ₹35–40, against ₹3,600–4,800 of work lost in the line. Telephony and SMS cost are still to verify.
+
 ## Fallback lines
 
 - **Question we cannot answer:** "We don't know yet. The pilot is designed to measure exactly that, on the metrics page."

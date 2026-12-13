@@ -41,8 +41,8 @@ VIDEO_PLACEHOLDER = "[YouTube link — add before submitting]"
 LIVE_PLACEHOLDER = "[Railway URL — add before submitting]"
 
 
-def _pct(v: float) -> str:
-    return f"{100 * v:.1f}%"
+def _pct(v: float, digits: int = 1) -> str:
+    return f"{100 * v:.{digits}f}%"
 
 
 def targets_status(o: dict, fb: dict | None = None) -> str:  # type: ignore[type-arg]
@@ -138,6 +138,9 @@ def measured(n: dict) -> dict[str, str]:  # type: ignore[type-arg]
         ),
         "BASELINE_ACCURACY": f"{_pct(base['accuracy'])} with {base['wrong_actions']} wrong actions",
         "BY_LANGUAGE": by_lang,
+        "BY_LANGUAGE_SHORT": " · ".join(
+            f"{names.get(k, k)} {_pct(v, 0)}" for k, v in o["by_language"].items()
+        ),
         "FALLBACK_RESULT": fallback,
         "FALLBACK_SHORT": (
             f"held-out {_pct(fb['heldout_accuracy'])}, {fb['wrong_actions']} wrong actions"
