@@ -51,6 +51,11 @@ W, H = Inches(13.333), Inches(7.5)
 LEFT, RIGHT, TOP, BOTTOM = Inches(0.8), Inches(0.8), Inches(0.6), Inches(0.7)
 CONTENT_W = W - LEFT - RIGHT
 LINE = 1.2  # exact line spacing, as a multiple of the font size
+# Boxes are sized as if lines were 1.45x the font size and 5% narrower, so a viewer that
+# ignores exact spacing or wraps a word earlier (PowerPoint for the web, Keynote, Google
+# Slides) still keeps the text inside its box.
+LAYOUT_LINE = 1.45
+LAYOUT_WIDTH = 0.95
 BULLET_INDENT = Inches(0.32)
 BOX_PAD_X, BOX_PAD_Y = Inches(0.22), Inches(0.15)
 CELL_PAD_X, CELL_PAD_Y = Inches(0.1), Inches(0.05)
@@ -140,9 +145,9 @@ def wrapped_lines(runs: list[tuple[str, float, bool]], width_pt: float) -> int:
 
 def para_height(p: Para, width: int) -> float:
     """Height in points of one paragraph set in a frame ``width`` EMU wide."""
-    inner = (width - (BULLET_INDENT if p.bullet else 0)) / 12700
+    inner = (width - (BULLET_INDENT if p.bullet else 0)) / 12700 * LAYOUT_WIDTH
     runs = [(r.text, p.size, r.bold or p.bold) for r in p.runs]
-    return wrapped_lines(runs, inner) * round(p.size * LINE) + p.space_after
+    return wrapped_lines(runs, inner) * p.size * LAYOUT_LINE + p.space_after
 
 
 def paras_height(paras: list[Para], width: int) -> int:
